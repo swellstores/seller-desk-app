@@ -1,0 +1,13 @@
+{
+  "collection": "orders",
+  "description": "Seller Desk: each seller’s part of an order, its shipping and its payment",
+  "fields": [
+    {
+      "id": "sellers_card",
+      "label": "Sellers",
+      "type": "component",
+      "component": "OrderSellers",
+      "admin_zone": "sidebar"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "collection": "sellers",
+  "label": "First listing on sale",
+  "description": "Tells a seller their first listing was approved.",
+  "method": "email",
+  "contact": "email",
+  "event": "first_live",
+  "subject": "Your first listing is on sale",
+  "sample": {
+    "id": "6735c0a1e1b2c3d4e5f60713",
+    "name": "North Pier",
+    "email": "hello@northpier.example",
+    "contact_name": "Ellen Marsh",
+    "status": "active"
+  }
+}

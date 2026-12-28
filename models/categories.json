@@ -1,0 +1,20 @@
+{
+  "description": "A department’s commission, and which categories are sellers’ pages.",
+  "fields": {
+    "seller_id": {
+      "type": "objectid",
+      "description": "The seller whose page this category is"
+    },
+    "commission_rate": {
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "label": "Marketplace commission",
+      "description": "Percent for products in this category. Empty: its parent’s, or the default"
+    },
+    "sellers_root": {
+      "type": "bool",
+      "description": "The category that holds every seller’s page"
+    }
+  }
+}

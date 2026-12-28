@@ -1,0 +1,17 @@
+{
+  "collection": "sellers",
+  "label": "Shop suspended",
+  "description": "Tells a seller their shop was closed by the store, with the reason when there is one.",
+  "method": "email",
+  "contact": "email",
+  "event": "suspended",
+  "repeat": true,
+  "subject": "Your shop at {{ store.name }} is closed",
+  "sample": {
+    "id": "6735c0a1e1b2c3d4e5f60713",
+    "name": "North Pier",
+    "email": "hello@northpier.example",
+    "contact_name": "Ellen Marsh",
+    "suspend_reason": "Several orders from last month never shipped."
+  }
+}

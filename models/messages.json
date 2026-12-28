@@ -1,0 +1,65 @@
+{
+  "label": "Messages",
+  "description": "Questions shoppers send to sellers from the storefront",
+  "primary_field": "subject",
+  "fields": {
+    "seller_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "seller": {
+      "type": "link",
+      "model": "apps/seller_desk/sellers",
+      "key": "seller_id"
+    },
+    "seller_name": {
+      "type": "string"
+    },
+    "seller_email": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "account": {
+      "type": "link",
+      "model": "accounts",
+      "key": "account_id"
+    },
+    "from_name": {
+      "type": "string"
+    },
+    "from_email": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "product_id": {
+      "type": "objectid"
+    },
+    "product": {
+      "type": "link",
+      "model": "products",
+      "key": "product_id"
+    },
+    "body": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "events": {
+    "types": [
+      {
+        "id": "created"
+      },
+      {
+        "id": "updated"
+      },
+      {
+        "id": "deleted"
+      }
+    ]
+  }
+}

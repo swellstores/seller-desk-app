@@ -1,0 +1,76 @@
+{
+  "label": "Sellers and listings",
+  "position": 3,
+  "description": "Who can sell, and what you check before shoppers see it.",
+  "fields": [
+    {
+      "id": "applications",
+      "label": "Accept applications",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "id": "auto_approve",
+      "label": "Approve applications automatically",
+      "type": "toggle",
+      "default": false
+    },
+    {
+      "id": "terms_url",
+      "label": "Seller terms page",
+      "type": "short_text",
+      "hint": "A page on your store, such as /pages/seller-terms. Applicants agree to it."
+    },
+    {
+      "id": "listing_review",
+      "label": "Review listings",
+      "type": "select",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "Every new listing and change"
+        },
+        {
+          "value": "new",
+          "label": "A new seller’s first listings"
+        },
+        {
+          "value": "none",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "id": "trusted_after",
+      "label": "A seller is new until they have this many live listings",
+      "type": "integer",
+      "default": 5,
+      "min": 1,
+      "conditions": {
+        "listing_review": "new"
+      }
+    },
+    {
+      "type": "field_row",
+      "fields": [
+        {
+          "id": "handling_days",
+          "label": "Working days to ship an order",
+          "type": "integer",
+          "default": 3,
+          "min": 0,
+          "max": 60,
+          "admin_span": 2
+        },
+        {
+          "id": "support_email",
+          "label": "Seller support email",
+          "type": "short_text",
+          "admin_span": 2,
+          "hint": "Shown in the seller area."
+        }
+      ]
+    }
+  ]
+}

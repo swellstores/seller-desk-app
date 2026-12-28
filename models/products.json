@@ -1,0 +1,72 @@
+{
+  "description": "Who sells a product, and where its listing stands.",
+  "fields": {
+    "seller_id": {
+      "type": "objectid",
+      "description": "The seller this product belongs to. Empty: the store sells it"
+    },
+    "seller": {
+      "type": "link",
+      "model": "apps/seller_desk/sellers",
+      "key": "seller_id"
+    },
+    "listing_status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_review",
+        "live",
+        "changes_requested",
+        "hidden"
+      ]
+    },
+    "review_note": {
+      "type": "string",
+      "description": "What the store asked the seller to change"
+    },
+    "pending_changes": {
+      "type": "object",
+      "description": "Edits to a live listing, waiting for review"
+    },
+    "changes_status": {
+      "type": "string",
+      "enum": [
+        "in_review",
+        "sent_back"
+      ],
+      "description": "Where the edits to a live listing stand"
+    },
+    "date_submitted": {
+      "type": "date"
+    },
+    "date_reviewed": {
+      "type": "date"
+    },
+    "sku": {
+      "type": "string",
+      "description": "The seller’s own SKU"
+    },
+    "hidden_by": {
+      "type": "string",
+      "enum": [
+        "store"
+      ],
+      "description": "Set when the store took the listing down: the seller can’t put it back"
+    },
+    "status_before": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_review",
+        "live",
+        "changes_requested",
+        "hidden"
+      ],
+      "description": "Where the listing stood when the store took it down. Putting it back returns it there"
+    },
+    "form_key": {
+      "type": "string",
+      "description": "The form or import row that made the listing, so sending it again doesn’t make a second one"
+    }
+  }
+}

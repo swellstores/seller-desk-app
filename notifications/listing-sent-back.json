@@ -1,0 +1,26 @@
+{
+  "collection": "listing-reviews",
+  "label": "Listing needs changes",
+  "description": "Tells a seller what the store asked them to change, or that a listing was taken down.",
+  "method": "email",
+  "contact": "seller_email",
+  "event": "created",
+  "conditions": {
+    "decision": {
+      "$in": [
+        "changes",
+        "hide"
+      ]
+    }
+  },
+  "subject": "{% if decision == 'hide' %}{{ product_name }} was taken down{% else %}{{ product_name }} needs changes{% endif %}",
+  "sample": {
+    "id": "6735c0a1e1b2c3d4e5f60714",
+    "product_id": "6735c0a1e1b2c3d4e5f60716",
+    "product_name": "Brass anchor lamp",
+    "seller_email": "hello@northpier.example",
+    "decision": "changes",
+    "on_sale": false,
+    "note": "Please add a photo of the lamp switched on, and its height."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "collection": "messages",
+  "label": "Shopper’s message (to the seller)",
+  "description": "Sends a seller a shopper’s question. The button starts their answer.",
+  "method": "email",
+  "contact": "seller_email",
+  "event": "created",
+  "subject": "Question about {{ subject }}",
+  "sample": {
+    "id": "6735c0a1e1b2c3d4e5f60715",
+    "seller_name": "North Pier",
+    "seller_email": "hello@northpier.example",
+    "from_name": "Ana",
+    "from_email": "ana@example.com",
+    "subject": "Brass anchor lamp",
+    "body": "Does the lamp come with a bulb, and how long is the cord?"
+  }
+}

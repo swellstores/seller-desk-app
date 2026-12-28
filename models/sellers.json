@@ -1,0 +1,276 @@
+{
+  "description": "Sellers on the marketplace: their shop page, terms, Stripe account and what they are owed.",
+  "label": "Sellers",
+  "name_field": "name",
+  "fields": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "string",
+      "format": "slug",
+      "unique": true,
+      "required": true
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "setup",
+        "active",
+        "away",
+        "suspended",
+        "closed"
+      ],
+      "default": "setup"
+    },
+    "account_id": {
+      "type": "objectid",
+      "required": true,
+      "unique": true,
+      "description": "The store account that runs this shop"
+    },
+    "account": {
+      "type": "link",
+      "model": "accounts",
+      "key": "account_id"
+    },
+    "application_id": {
+      "type": "objectid",
+      "unique": true
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "required": true
+    },
+    "previous_email": {
+      "type": "string",
+      "description": "The address before the seller changed it, which is told of the change"
+    },
+    "contact_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "category_id": {
+      "type": "objectid",
+      "description": "The category that is the seller's page"
+    },
+    "category": {
+      "type": "link",
+      "model": "categories",
+      "key": "category_id"
+    },
+    "logo": {
+      "type": "file"
+    },
+    "banner": {
+      "type": "file"
+    },
+    "about": {
+      "type": "string"
+    },
+    "ships_from": {
+      "type": "string"
+    },
+    "shipping_policy": {
+      "type": "string"
+    },
+    "returns_policy": {
+      "type": "string"
+    },
+    "handling_days": {
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "description": "Working days from order to shipment"
+    },
+    "commission_rate": {
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "description": "Percent. Empty: the department's or the default rate"
+    },
+    "hold_days": {
+      "type": "int",
+      "min": 0,
+      "max": 180,
+      "description": "Days from shipment to payment. Empty: the default"
+    },
+    "listing_review": {
+      "type": "string",
+      "enum": [
+        "default",
+        "always",
+        "never"
+      ],
+      "default": "default"
+    },
+    "away_until": {
+      "type": "date"
+    },
+    "away_message": {
+      "type": "string"
+    },
+    "suspend_reason": {
+      "type": "string"
+    },
+    "internal_notes": {
+      "type": "string",
+      "private": true
+    },
+    "stripe": {
+      "type": "object",
+      "fields": {
+        "account_id": {
+          "type": "string"
+        },
+        "ready": {
+          "type": "bool",
+          "description": "Stripe can pay this seller"
+        },
+        "details_submitted": {
+          "type": "bool"
+        },
+        "payouts_enabled": {
+          "type": "bool"
+        },
+        "due": {
+          "type": "array",
+          "value_type": "string",
+          "description": "What Stripe still needs, by its field names"
+        },
+        "disabled_reason": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "date_ready": {
+          "type": "date"
+        },
+        "date_checked": {
+          "type": "date"
+        },
+        "accounts": {
+          "type": "object",
+          "description": "The account made for each country the seller chose, before their details were in"
+        }
+      }
+    },
+    "settle_at": {
+      "type": "date",
+      "description": "When this seller’s payments are worked through next"
+    },
+    "date_active": {
+      "type": "date"
+    },
+    "sku_prefix": {
+      "type": "string",
+      "unique": true,
+      "description": "Kept in front of the seller’s SKUs, since a SKU is unique in the store"
+    },
+    "page_url": {
+      "type": "string"
+    },
+    "listings_sync_at": {
+      "type": "date",
+      "description": "When this seller’s listings are brought in line with the shop next"
+    },
+    "listings_state": {
+      "type": "string",
+      "description": "The shop name and state the listings were last brought in line with"
+    },
+    "terms_accepted": {
+      "type": "date"
+    },
+    "date_first_live": {
+      "type": "date",
+      "description": "When their first listing went on sale"
+    }
+  },
+  "events": {
+    "types": [
+      {
+        "id": "created"
+      },
+      {
+        "id": "updated"
+      },
+      {
+        "id": "deleted"
+      },
+      {
+        "id": "activated",
+        "conditions": {
+          "status": "active",
+          "$record": {
+            "status": {
+              "$ne": "active"
+            }
+          }
+        }
+      },
+      {
+        "id": "suspended",
+        "conditions": {
+          "status": "suspended",
+          "$record": {
+            "status": {
+              "$ne": "suspended"
+            }
+          }
+        }
+      },
+      {
+        "id": "payments_ready",
+        "conditions": {
+          "stripe.ready": true,
+          "$record": {
+            "stripe.ready": {
+              "$ne": true
+            }
+          }
+        }
+      },
+      {
+        "id": "payments_blocked",
+        "conditions": {
+          "stripe.ready": false,
+          "$record": {
+            "stripe.ready": true
+          }
+        }
+      },
+      {
+        "id": "email_changed",
+        "conditions": {
+          "$data": {
+            "previous_email": {
+              "$exists": true
+            }
+          }
+        }
+      },
+      {
+        "id": "first_live",
+        "conditions": {
+          "date_first_live": {
+            "$ne": null
+          },
+          "$record": {
+            "date_first_live": null
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "collection": "categories",
+  "description": "Seller Desk: a department’s own commission",
+  "fields": [
+    {
+      "id": "commission_rate",
+      "label": "Marketplace commission",
+      "type": "percent",
+      "digits": 2,
+      "min": 0,
+      "max": 100,
+      "hint": "What you keep of sellers’ sales in this category. Empty: the parent category’s rate, or your usual one.",
+      "admin_zone": "details"
+    }
+  ]
+}

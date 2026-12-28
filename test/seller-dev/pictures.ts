@@ -1,0 +1,23 @@
+// Drawn stand-ins for product photos: a lit ground, a shadow, and a simple shape for each item
+const SHAPES: Record<string, [string, string, string]> = {
+  cleat: ['#cfd6db', '#8a6a34', '<path d="M190 330c60-22 110-20 150-8l20-60h80l20 60c40-12 90-14 150 8 18 8 18 40-4 42-60 6-100 14-130 40v60h40v30H284v-30h40v-60c-30-26-70-34-130-40-22-2-22-34-4-42z"/>'],
+  lamp: ['#dcd3c4', '#b58a3a', '<path d="M400 140l110 170H290z"/><rect x="392" y="310" width="16" height="190"/><path d="M280 460c10 70 60 100 120 100s110-30 120-100l-34 20c-10 30-44 46-86 46s-76-16-86-46z"/><circle cx="400" cy="130" r="22"/>'],
+  rope: ['#d9dee0', '#b9a37a', '<g fill="none" stroke-width="44" stroke="#b9a37a"><circle cx="400" cy="360" r="170"/><circle cx="400" cy="360" r="118"/><circle cx="400" cy="360" r="66"/></g>'],
+  chair: ['#e1d8cb', '#96602f', '<rect x="220" y="430" width="360" height="42" rx="6"/><path d="M250 430L396 170M550 430L404 170" stroke="#c9bfa6" stroke-width="14" fill="none"/><circle cx="400" cy="160" r="22"/>'],
+  block: ['#cdd3da', '#4d5a68', '<path d="M400 160c90 0 130 90 130 200s-40 200-130 200-130-90-130-200 40-200 130-200z"/><circle cx="400" cy="370" r="66" fill="#b8892f"/><circle cx="400" cy="370" r="18" fill="#2a323b"/>'],
+  bag: ['#dfe0d6', '#5a6650', '<path d="M280 270h240l34 290H246z"/><path d="M330 270c0-120 140-120 140 0" fill="none" stroke="#3d4637" stroke-width="18"/>'],
+  clock: ['#e4dccd', '#a57f35', '<circle cx="400" cy="360" r="190"/><circle cx="400" cy="360" r="150" fill="#f7f4ec"/><path d="M400 360V250M400 360l70 40" stroke="#1d2126" stroke-width="12" stroke-linecap="round"/>'],
+  nails: ['#d6d2cc', '#a8582c', '<g><rect x="250" y="220" width="16" height="300"/><rect x="230" y="210" width="56" height="16"/><rect x="340" y="260" width="16" height="280"/><rect x="320" y="250" width="56" height="16"/><rect x="430" y="210" width="16" height="310"/><rect x="410" y="200" width="56" height="16"/><rect x="520" y="250" width="16" height="280"/><rect x="500" y="240" width="56" height="16"/></g>'],
+  bell: ['#dadfe3', '#b98f33', '<path d="M400 180c80 0 110 60 118 160 6 80 30 110 62 140H220c32-30 56-60 62-140 8-100 38-160 118-160z"/><circle cx="400" cy="510" r="30"/><rect x="386" y="140" width="28" height="44"/>'],
+  knife: ['#d2d8d5', '#6a737c', '<path d="M260 520L520 210l26 22-250 318z"/><path d="M240 500l60 56-44 44-60-56z" fill="#6b4326"/>'],
+  sweater: ['#e6e2d9', '#24395c', '<path d="M310 210c50 40 130 40 180 0l110 60-46 120-50-20v200H296V370l-50 20-46-120z"/>'],
+  smock: ['#d9e0e2', '#c98a1c', '<path d="M320 200c40 46 120 46 160 0l110 60-30 130-60-16v200H300V374l-60 16-30-130z"/><path d="M400 240v330" stroke="#7d5510" stroke-width="8"/>'],
+};
+export function picture(name: string): string {
+  if (name === 'logo') return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#16324a"/><g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"><path d="M200 110v200M150 160h100M100 230c0 60 50 85 100 85s100-25 100-85"/><circle cx="200" cy="90" r="20"/></g></svg>';
+  if (name === 'banner') return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#c9d6de"/><stop offset="1" stop-color="#7f98a8"/></linearGradient></defs><rect width="1600" height="400" fill="url(#g)"/><path d="M0 270c200-30 400 20 640 0s500-40 960 6v124H0z" fill="#2e4a5c"/><g fill="#1b2f3d"><path d="M1040 250h240l-30 46h-180z"/><rect x="1150" y="80" width="8" height="170"/></g><path d="M1164 90l90 150h-90z" fill="#f4efe4"/></svg>';
+  const [base, view] = [name.replace(/-(side|detail)$/, ''), /-(side|detail)$/.exec(name)?.[1]];
+  const [ground, ink, shape] = SHAPES[base] ?? SHAPES.cleat!;
+  const t = view === 'side' ? 'translate(400 360) scale(.6 .92) rotate(7) translate(-400 -360)' : view === 'detail' ? 'translate(400 360) scale(2.1) translate(-470 -330)' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><defs><radialGradient id="l" cx=".4" cy=".25" r=".95"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="s" x2=".6" y2="1"><stop stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#000" stop-opacity=".1"/></linearGradient></defs><rect width="800" height="800" fill="${ground}"/><rect width="800" height="800" fill="url(#l)"/><g transform="translate(0 40)"><ellipse cx="410" cy="${view ? 610 : 590}" rx="210" ry="22" fill="#000" opacity=".16"/><g fill="${ink}" transform="${t}">${shape}</g><g fill="url(#s)" transform="${t}">${shape.replace(/(fill|stroke)="#[0-9a-f]+"/g, '')}</g></g></svg>`;
+}

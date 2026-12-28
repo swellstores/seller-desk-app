@@ -1,0 +1,71 @@
+{
+  "collection": "sellers",
+  "label": "Sellers",
+  "description": "The shops on your marketplace",
+  "fields": [
+    {
+      "id": "name",
+      "label": "Shop name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "status",
+      "label": "Status",
+      "type": "select",
+      "options": [
+        {
+          "value": "setup",
+          "label": "Setting up"
+        },
+        {
+          "value": "active",
+          "label": "Open"
+        },
+        {
+          "value": "away",
+          "label": "Away"
+        },
+        {
+          "value": "suspended",
+          "label": "Suspended"
+        },
+        {
+          "value": "closed",
+          "label": "Closed"
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "type": "email"
+    }
+  ],
+  "views": [
+    {
+      "id": "list",
+      "nav": {
+        "label": "Marketplace",
+        "link": "frontend://"
+      },
+      "fields": [
+        {
+          "id": "name"
+        },
+        {
+          "id": "status"
+        },
+        {
+          "id": "email"
+        }
+      ]
+    },
+    {
+      "id": "edit",
+      "nav": {
+        "link": "frontend://sellers/{id}"
+      }
+    }
+  ]
+}

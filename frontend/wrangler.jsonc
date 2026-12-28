@@ -1,0 +1,18 @@
+{
+  // Hosted by Swell, the default, these settings are fixed: `swell app push`
+  // rejects a changed compatibility date, flag, binding or var. Hosted in your
+  // own Cloudflare account they are yours to change; README.md says how to switch.
+  // Node.js built-ins are available at this compatibility date without a flag.
+  // For configuration use app settings: a .env or .dev.vars file works in
+  // development and is not deployed.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "seller-desk",
+  "compatibility_date": "2026-09-08",
+  "compatibility_flags": [],
+  "main": "vinext/server/fetch-handler",
+  "assets": {
+    "directory": "dist/client",
+    "not_found_handling": "none",
+    "binding": "ASSETS"
+  }
+}

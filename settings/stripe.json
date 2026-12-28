@@ -1,0 +1,74 @@
+{
+  "label": "Payments to sellers",
+  "position": 1,
+  "description": "Sellers are paid from your Stripe account with Stripe Connect. Use the same Stripe account your checkout charges.\nCreate a [restricted key in Stripe](https://dashboard.stripe.com/apikeys) and turn on [Connect](https://dashboard.stripe.com/connect).",
+  "fields": [
+    {
+      "id": "stripe_key",
+      "label": "Stripe restricted key",
+      "type": "secret",
+      "hint": "Starts with rk_ or sk_. Use a test key in your test environment."
+    },
+    {
+      "type": "field_row",
+      "fields": [
+        {
+          "id": "pay_when",
+          "label": "Pay sellers after",
+          "type": "select",
+          "default": "shipped",
+          "admin_span": 2,
+          "options": [
+            {
+              "value": "shipped",
+              "label": "Their items ship"
+            },
+            {
+              "value": "paid",
+              "label": "The order is paid"
+            }
+          ]
+        },
+        {
+          "id": "hold_days",
+          "label": "Days to wait",
+          "type": "integer",
+          "default": 7,
+          "min": 0,
+          "max": 180,
+          "admin_span": 2,
+          "hint": "Leaves time for returns before the money goes out."
+        }
+      ]
+    },
+    {
+      "id": "require_ready",
+      "label": "Listings go live only once Stripe can pay the seller",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "id": "disputes_by",
+      "label": "Lost card disputes are paid by",
+      "type": "select",
+      "default": "seller",
+      "options": [
+        {
+          "value": "seller",
+          "label": "The seller of the items"
+        },
+        {
+          "value": "store",
+          "label": "Your store"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "connect-stripe",
+      "label": "Check Stripe",
+      "function": "connect-stripe"
+    }
+  ]
+}

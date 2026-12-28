@@ -1,0 +1,16 @@
+{
+  "collection": "sellers",
+  "label": "Seller’s payments stopped",
+  "description": "Tells a seller that Stripe needs something before they can be paid.",
+  "method": "email",
+  "contact": "email",
+  "event": "payments_blocked",
+  "repeat": true,
+  "subject": "Stripe needs something before you can be paid",
+  "sample": {
+    "id": "6735c0a1e1b2c3d4e5f60713",
+    "name": "North Pier",
+    "email": "hello@northpier.example",
+    "contact_name": "Ellen Marsh"
+  }
+}

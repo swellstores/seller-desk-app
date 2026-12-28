@@ -1,0 +1,92 @@
+{
+  "label": "Commission",
+  "position": 2,
+  "description": "What your store keeps from each sale. A department or a seller can have its own rate.",
+  "fields": [
+    {
+      "type": "field_row",
+      "fields": [
+        {
+          "id": "default_rate",
+          "label": "Commission (%)",
+          "type": "number",
+          "default": 10,
+          "min": 0,
+          "max": 100,
+          "admin_span": 2
+        },
+        {
+          "id": "fixed_fee",
+          "label": "Fixed fee per seller in an order",
+          "type": "currency",
+          "hint": "In your store’s currency. Converted for orders in another one.",
+          "default": 0,
+          "min": 0,
+          "admin_span": 2
+        }
+      ]
+    },
+    {
+      "id": "commission_refunded",
+      "label": "Give the commission back on returns and refunds",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "type": "field_row",
+      "fields": [
+        {
+          "id": "shipping_to",
+          "label": "Shipping paid by the shopper goes to",
+          "type": "select",
+          "default": "seller",
+          "admin_span": 2,
+          "options": [
+            {
+              "value": "seller",
+              "label": "The sellers who ship"
+            },
+            {
+              "value": "store",
+              "label": "Your store"
+            }
+          ]
+        },
+        {
+          "id": "tax_to",
+          "label": "Sales tax goes to",
+          "type": "select",
+          "default": "store",
+          "admin_span": 2,
+          "options": [
+            {
+              "value": "store",
+              "label": "Your store, which remits it"
+            },
+            {
+              "value": "seller",
+              "label": "The sellers"
+            }
+          ],
+          "hint": "Many places make the marketplace collect and remit sales tax. Check yours."
+        }
+      ]
+    },
+    {
+      "id": "discounts_by",
+      "label": "Coupons and promotions are paid by",
+      "type": "select",
+      "default": "store",
+      "options": [
+        {
+          "value": "store",
+          "label": "Your store"
+        },
+        {
+          "value": "seller",
+          "label": "The seller of the item"
+        }
+      ]
+    }
+  ]
+}

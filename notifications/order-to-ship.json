@@ -1,0 +1,52 @@
+{
+  "collection": "seller-orders",
+  "label": "New order to ship",
+  "description": "Tells a seller about a new order, with what to send and where.",
+  "method": "email",
+  "contact": "seller_email",
+  "event": "created",
+  "conditions": {
+    "status": "to_ship"
+  },
+  "subject": "New order {{ number }}: ship by {{ ship_by | date: '%b %-d' }}",
+  "sample": {
+    "id": "6735c0a1e1b2c3d4e5f60711",
+    "number": "1042-1",
+    "order_number": "1042",
+    "seller_name": "North Pier",
+    "seller_email": "hello@northpier.example",
+    "currency": "USD",
+    "status": "to_ship",
+    "ship_by": "2027-01-08T23:59:59.000Z",
+    "buyer": {
+      "name": "Ana Ruiz",
+      "address1": "214 Hollis Street",
+      "city": "Portland",
+      "state": "ME",
+      "zip": "04101",
+      "country": "US"
+    },
+    "lines": [
+      {
+        "name": "Brass anchor lamp",
+        "variant": "Small",
+        "sku": "LAMP-S",
+        "quantity": 1,
+        "canceled": 0,
+        "shipped": 0,
+        "ships": true
+      },
+      {
+        "name": "Cotton rope, 10 m",
+        "sku": "ROPE-10",
+        "quantity": 2,
+        "canceled": 0,
+        "shipped": 0,
+        "ships": true
+      }
+    ],
+    "amounts": {
+      "net": 118.8
+    }
+  }
+}

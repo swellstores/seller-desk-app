@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "lib": [
+      "esnext",
+      "webworker"
+    ],
+    "module": "esnext",
+    "target": "esnext",
+    "moduleResolution": "bundler",
+    "types": [
+      "@swell/app-types"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true
+  },
+  "exclude": [
+    "node_modules",
+    "frontend",
+    "components",
+    "seller-area",
+    "test",
+    "vitest.config.mts",
+    "scripts"
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "description": "Let other sellers list, ship and get paid on your store",
+  "id": "seller_desk",
+  "name": "Seller Desk",
+  "type": "admin",
+  "version": "1.0.0",
+  "permissions": [
+    "write_products",
+    "write_categories",
+    "write_attributes",
+    "write_orders",
+    "read_payments",
+    "write_shipments",
+    "read_accounts",
+    "read_settings",
+    "write_files",
+    "write_:files"
+  ],
+  "frontend": {
+    "hosting": "managed"
+  },
+  "support_email": "support@swell.is",
+  "repository_url": "https://github.com/swellstores/seller-desk-app",
+  "storefront": {
+    "embeds": {
+      "version": 1,
+      "script": "frontend://embed.js",
+      "integrity": "auto",
+      "blocks": [
+        {
+          "id": "seller_area",
+          "label": "Seller area",
+          "description": "Where people apply to sell, and where sellers run their shop: orders, listings, payments and their shop page.",
+          "icon": "store",
+          "pages": [
+            "content"
+          ],
+          "props": [],
+          "sample": {
+            "data": {
+              "state": "guest"
+            },
+            "height": 640
+          }
+        }
+      ]
+    },
+    "data": [
+      {
+        "id": "sell",
+        "label": "What selling costs",
+        "description": "Commission, when sellers are paid, and whether applications are open",
+        "scope": "store",
+        "from": {
+          "function": "storefront-sell"
+        },
+        "cache": 300,
+        "sample": {
+          "open": true,
+          "commission": 10,
+          "fixed_fee": 0,
+          "currency": "USD",
+          "pay_when": "shipped",
+          "hold_days": 7,
+          "review": true,
+          "terms_url": null,
+          "support_email": null
+        }
+      },
+      {
+        "id": "sellers",
+        "label": "Open shops",
+        "description": "The shops that are open and have something to buy, newest first",
+        "scope": "store",
+        "from": {
+          "function": "storefront-sellers"
+        },
+        "cache": 60,
+        "sample": {
+          "count": 3,
+          "sellers": [
+            {
+              "name": "North Pier",
+              "slug": "north-pier",
+              "logo": null,
+              "ships_from": "Rockland, Maine",
+              "listings": 24
+            },
+            {
+              "name": "Bosun & Daughter",
+              "slug": "bosun-daughter",
+              "logo": null,
+              "ships_from": "Bristol, Rhode Island",
+              "listings": 11
+            },
+            {
+              "name": "Kelp Row",
+              "slug": "kelp-row",
+              "logo": null,
+              "ships_from": "Astoria, Oregon",
+              "listings": 37
+            }
+          ]
+        }
+      },
+      {
+        "id": "seller",
+        "label": "Shop",
+        "description": "The shop whose page this category is: its story, policies and how reliably it ships",
+        "scope": "category",
+        "from": {
+          "function": "storefront-seller"
+        },
+        "cache": 60,
+        "sample": {
+          "seller": {
+            "name": "North Pier",
+            "slug": "north-pier",
+            "logo": null,
+            "ships_from": "Rockland, Maine",
+            "handling_days": 2,
+            "since": "2026-03-12T00:00:00.000Z",
+            "away": null,
+            "banner": null,
+            "about": "We make brass lamps and rope goods in a workshop on the harbor.\n\nEverything ships from the same bench it was made on.",
+            "shipping_policy": "Orders leave within two days, tracked.",
+            "returns_policy": "Thirty days, unused. We pay return shipping if we got it wrong.",
+            "shipped": 212,
+            "on_time": 98
+          }
+        }
+      },
+      {
+        "id": "sold_by",
+        "label": "Sold by",
+        "description": "Who sells and ships the product on its page",
+        "scope": "product",
+        "from": {
+          "function": "storefront-sold-by"
+        },
+        "cache": 60,
+        "sample": {
+          "seller": {
+            "name": "North Pier",
+            "slug": "north-pier",
+            "logo": null,
+            "ships_from": "Rockland, Maine",
+            "handling_days": 2,
+            "since": "2026-03-12T00:00:00.000Z",
+            "away": null,
+            "category_id": "6735c0a1e1b2c3d4e5f60001",
+            "returns_policy": "Thirty days, unused.",
+            "shipped": 212,
+            "on_time": 98
+          }
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "message_seller",
+        "label": "Message the seller",
+        "description": "A signed-in shopper asks a seller a question. It goes to the seller by email.",
+        "function": "storefront-message",
+        "requires": "account",
+        "fields": [
+          {
+            "id": "product_id",
+            "type": "hidden",
+            "max": 24
+          },
+          {
+            "id": "category_id",
+            "type": "hidden",
+            "max": 24
+          },
+          {
+            "id": "message",
+            "type": "textarea",
+            "required": true,
+            "max": 2000
+          }
+        ],
+        "effects": [
+          "message"
+        ]
+      }
+    ],
+    "pages": [
+      {
+        "id": "seller",
+        "label": "Seller area",
+        "path": "/seller",
+        "block": "seller_area",
+        "index": false
+      }
+    ]
+  }
+}

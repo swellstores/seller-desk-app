@@ -1,0 +1,52 @@
+{
+  "description": "What the store decided about a listing, each time it looked: who to tell, and what to change.",
+  "label": "Listing reviews",
+  "name_field": "product_name",
+  "fields": {
+    "product_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "product": {
+      "type": "link",
+      "model": "products",
+      "key": "product_id"
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "seller_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "seller": {
+      "type": "link",
+      "model": "apps/seller_desk/sellers",
+      "key": "seller_id"
+    },
+    "seller_email": {
+      "type": "string"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "approve",
+        "changes",
+        "hide",
+        "show"
+      ],
+      "required": true
+    },
+    "on_sale": {
+      "type": "bool",
+      "description": "Whether the listing stayed on sale: only its changes were sent back"
+    },
+    "note": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "objectid",
+      "description": "Who decided"
+    }
+  }
+}

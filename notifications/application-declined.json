@@ -1,0 +1,20 @@
+{
+  "collection": "applications",
+  "label": "Seller application declined",
+  "description": "Tells an applicant they weren’t approved, with the reason when there is one.",
+  "method": "email",
+  "contact": "email",
+  "event": "declined",
+  "subject": "Your application to sell at {{ store.name }}",
+  "sample": {
+    "id": "6735c0a1e1b2c3d4e5f60712",
+    "shop_name": "North Pier",
+    "contact_name": "Ellen Marsh",
+    "email": "hello@northpier.example",
+    "country": "US",
+    "website": "https://northpier.example",
+    "ships_from": "Rockland, Maine",
+    "sells": "Brass lamps and rope goods we make in our workshop.",
+    "decline_reason": "We already have several shops with brass lighting. You’re welcome to apply again next year."
+  }
+}

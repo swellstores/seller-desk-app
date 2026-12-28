@@ -1,0 +1,104 @@
+{
+  "description": "Refunds on orders with several sellers that the store has to place: who gives back how much.",
+  "label": "Refunds to place",
+  "name_field": "order_number",
+  "fields": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "order_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "order": {
+      "type": "link",
+      "model": "orders",
+      "key": "order_id"
+    },
+    "order_number": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "currency",
+      "required": true
+    },
+    "gone": {
+      "type": "object",
+      "description": "What each seller’s returned and canceled items were worth when this was asked"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "placed",
+        "dropped"
+      ],
+      "default": "open"
+    },
+    "shares": {
+      "type": "array",
+      "value_type": "object",
+      "fields": {
+        "seller_id": {
+          "type": "objectid"
+        },
+        "amount": {
+          "type": "currency"
+        },
+        "dropped": {
+          "type": "currency",
+          "description": "The part of it that no longer counts: its refund failed, or it was more than their part is worth by now"
+        }
+      },
+      "description": "An empty seller is the store itself"
+    },
+    "shares_placed": {
+      "type": "array",
+      "value_type": "object",
+      "fields": {
+        "seller_id": {
+          "type": "objectid"
+        },
+        "amount": {
+          "type": "currency"
+        }
+      },
+      "description": "The shares as the store placed them, when a later return or a voided refund has lowered them"
+    },
+    "placed_by": {
+      "type": "string"
+    },
+    "date_placed": {
+      "type": "date"
+    }
+  },
+  "events": {
+    "types": [
+      {
+        "id": "created"
+      },
+      {
+        "id": "updated"
+      },
+      {
+        "id": "deleted"
+      },
+      {
+        "id": "placed",
+        "conditions": {
+          "status": "placed",
+          "$record": {
+            "status": {
+              "$ne": "placed"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

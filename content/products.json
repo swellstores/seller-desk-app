@@ -1,0 +1,43 @@
+{
+  "collection": "products",
+  "description": "Seller Desk: who sells a product, and where its listing stands",
+  "fields": [
+    {
+      "id": "seller",
+      "label": "Seller",
+      "type": "lookup",
+      "model": "apps/seller_desk/sellers",
+      "key": "seller_id",
+      "hint": "Leave it empty for your own products.",
+      "admin_zone": "sidebar"
+    },
+    {
+      "id": "listing_status",
+      "label": "Listing",
+      "type": "select",
+      "readonly": true,
+      "options": [
+        { "value": "draft", "label": "Draft" },
+        { "value": "in_review", "label": "Waiting for your review" },
+        { "value": "live", "label": "Live" },
+        { "value": "changes_requested", "label": "Sent back to the seller" },
+        { "value": "hidden", "label": "Taken down or hidden" }
+      ],
+      "conditions": { "$app.seller_desk.seller_id": { "$ne": null } },
+      "admin_zone": "sidebar"
+    }
+  ],
+  "views": [
+    {
+      "id": "edit",
+      "actions": [
+        {
+          "id": "open_listing",
+          "label": "Open the listing in Seller Desk",
+          "link": "frontend://listings?tab=all&id={id}",
+          "conditions": { "$app.seller_desk.seller_id": { "$ne": null } }
+        }
+      ]
+    }
+  ]
+}

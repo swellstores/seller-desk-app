@@ -1,0 +1,15 @@
+{
+  "description": "Held while a seller’s order is being shipped or canceled, so the same items can’t go out twice.",
+  "label": "Locks",
+  "name_field": "key",
+  "events": {
+    "enabled": false
+  },
+  "fields": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    }
+  }
+}

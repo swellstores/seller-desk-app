@@ -1,0 +1,325 @@
+{
+  "description": "One seller’s part of an order: what they ship, what they are due, and what they have been paid.",
+  "label": "Seller orders",
+  "name_field": "number",
+  "fields": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "The order and the seller: one part each"
+    },
+    "number": {
+      "type": "string",
+      "description": "The order number and the seller’s part, such as 1042-2"
+    },
+    "order_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "order": {
+      "type": "link",
+      "model": "orders",
+      "key": "order_id"
+    },
+    "order_number": {
+      "type": "string"
+    },
+    "seller_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "seller": {
+      "type": "link",
+      "model": "apps/seller_desk/sellers",
+      "key": "seller_id"
+    },
+    "seller_name": {
+      "type": "string"
+    },
+    "seller_email": {
+      "type": "string"
+    },
+    "buyer": {
+      "type": "object",
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "address1": {
+          "type": "string"
+        },
+        "address2": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "zip": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "value_type": "object",
+      "fields": {
+        "item_id": {
+          "type": "string"
+        },
+        "product_id": {
+          "type": "objectid"
+        },
+        "variant_id": {
+          "type": "objectid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "options": {
+          "type": "string"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "price": {
+          "type": "currency"
+        },
+        "rate": {
+          "type": "float"
+        },
+        "ships": {
+          "type": "bool"
+        },
+        "quantity": {
+          "type": "int"
+        },
+        "canceled": {
+          "type": "int"
+        },
+        "returned": {
+          "type": "int"
+        },
+        "shipped": {
+          "type": "int"
+        },
+        "total": {
+          "type": "currency"
+        }
+      }
+    },
+    "currency": {
+      "type": "string"
+    },
+    "amounts": {
+      "type": "object",
+      "fields": {
+        "items": {
+          "type": "currency"
+        },
+        "discounts": {
+          "type": "currency"
+        },
+        "shipping": {
+          "type": "currency"
+        },
+        "tax": {
+          "type": "currency"
+        },
+        "commission": {
+          "type": "currency"
+        },
+        "fee": {
+          "type": "currency"
+        },
+        "refunds": {
+          "type": "currency"
+        },
+        "net": {
+          "type": "currency"
+        },
+        "customer_total": {
+          "type": "currency"
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "to_ship",
+        "part_shipped",
+        "shipped",
+        "canceled"
+      ],
+      "default": "to_ship"
+    },
+    "ship_by": {
+      "type": "date"
+    },
+    "date_shipped": {
+      "type": "date"
+    },
+    "on_time": {
+      "type": "bool"
+    },
+    "date_ordered": {
+      "type": "date"
+    },
+    "pay_status": {
+      "type": "string",
+      "enum": [
+        "waiting",
+        "held",
+        "paid",
+        "owes",
+        "none"
+      ],
+      "default": "waiting"
+    },
+    "hold_reason": {
+      "type": "string",
+      "enum": [
+        "order_unpaid",
+        "refund_to_place",
+        "dispute",
+        "seller_not_ready",
+        "seller_suspended",
+        "balance_low",
+        "stripe_error"
+      ]
+    },
+    "payable_at": {
+      "type": "date",
+      "description": "When the seller can be paid for this order"
+    },
+    "transferred": {
+      "type": "currency",
+      "default": 0
+    },
+    "owed": {
+      "type": "currency",
+      "default": 0
+    },
+    "needs_settle": {
+      "type": "bool"
+    },
+    "claimed_at": {
+      "type": "date"
+    },
+    "retries": {
+      "type": "int",
+      "default": 0
+    },
+    "settle_error": {
+      "type": "string"
+    },
+    "date_paid": {
+      "type": "date"
+    },
+    "attention": {
+      "type": "bool",
+      "description": "The store has to look at this payment"
+    },
+    "order_hold": {
+      "type": "string",
+      "enum": [
+        "order_unpaid",
+        "refund_to_place",
+        "dispute"
+      ],
+      "description": "Something on the order itself that keeps every payment for it waiting"
+    },
+    "retry_at": {
+      "type": "date"
+    },
+    "late_at": {
+      "type": "date",
+      "description": "Set once, when its ship-by day passed before everything was sent"
+    },
+    "canceled_by": {
+      "type": "string",
+      "enum": [
+        "seller"
+      ],
+      "description": "Set when the seller canceled the last items themselves"
+    }
+  },
+  "events": {
+    "types": [
+      {
+        "id": "created"
+      },
+      {
+        "id": "updated"
+      },
+      {
+        "id": "deleted"
+      },
+      {
+        "id": "paid",
+        "conditions": {
+          "pay_status": "paid",
+          "$record": {
+            "pay_status": {
+              "$ne": "paid"
+            }
+          }
+        }
+      },
+      {
+        "id": "attention",
+        "conditions": {
+          "attention": true,
+          "$record": {
+            "attention": {
+              "$ne": true
+            }
+          }
+        }
+      },
+      {
+        "id": "late",
+        "conditions": {
+          "late_at": {
+            "$ne": null
+          },
+          "$record": {
+            "late_at": null
+          }
+        }
+      },
+      {
+        "id": "canceled",
+        "conditions": {
+          "status": "canceled",
+          "$record": {
+            "status": {
+              "$in": [
+                "to_ship",
+                "part_shipped"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

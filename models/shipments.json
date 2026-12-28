@@ -1,0 +1,11 @@
+{
+  "description": "Which seller sent it, and from which form, so a double click can’t ship twice.",
+  "fields": {
+    "seller_id": {
+      "type": "objectid"
+    },
+    "key": {
+      "type": "string"
+    }
+  }
+}

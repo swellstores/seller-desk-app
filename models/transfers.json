@@ -1,0 +1,97 @@
+{
+  "description": "Every movement of money between the store and a seller. Written before Stripe is called, never deleted.",
+  "label": "Transfers",
+  "name_field": "key",
+  "fields": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "Also the idempotency key sent to Stripe"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "transfer",
+        "reversal",
+        "offset"
+      ],
+      "required": true
+    },
+    "seller_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "seller": {
+      "type": "link",
+      "model": "apps/seller_desk/sellers",
+      "key": "seller_id"
+    },
+    "seller_order_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "seller_order": {
+      "type": "link",
+      "model": "apps/seller_desk/seller-orders",
+      "key": "seller_order_id"
+    },
+    "order_id": {
+      "type": "objectid"
+    },
+    "order_number": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "currency",
+      "required": true,
+      "description": "In the order’s currency. Positive to the seller, negative from them"
+    },
+    "currency": {
+      "type": "string",
+      "required": true
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "done",
+        "failed"
+      ],
+      "default": "pending"
+    },
+    "stripe_id": {
+      "type": "string"
+    },
+    "stripe_amount": {
+      "type": "int"
+    },
+    "stripe_currency": {
+      "type": "string"
+    },
+    "charge_id": {
+      "type": "string"
+    },
+    "destination": {
+      "type": "string",
+      "description": "The seller’s Stripe account it goes to"
+    },
+    "of_transfer_id": {
+      "type": "objectid",
+      "description": "The transfer a reversal takes back"
+    },
+    "offset_order_id": {
+      "type": "objectid",
+      "description": "The other order of an offset"
+    },
+    "error": {
+      "type": "string"
+    },
+    "date_done": {
+      "type": "date"
+    }
+  },
+  "events": {
+    "enabled": false
+  }
+}

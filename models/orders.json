@@ -1,0 +1,66 @@
+{
+  "description": "How far Seller Desk has divided an order between its sellers.",
+  "fields": {
+    "order_id": {
+      "type": "string",
+      "description": "The order these fields are about: Swell copies them to a subscription’s renewals, where they don’t count"
+    },
+    "split": {
+      "type": "bool",
+      "description": "The order has sellers’ items and is divided"
+    },
+    "sellers": {
+      "type": "int",
+      "description": "How many sellers are in it"
+    },
+    "sync_at": {
+      "type": "date",
+      "description": "Written to work the order out again"
+    },
+    "store_items": {
+      "type": "array",
+      "value_type": "string",
+      "description": "Order items that were the store’s own when they were bought"
+    },
+    "bought": {
+      "type": "object",
+      "description": "Each item’s seller, rate and name on the day the order was placed, until it is paid"
+    },
+    "placed_total": {
+      "type": "currency",
+      "description": "The order’s total while it was unpaid"
+    },
+    "marked_paid": {
+      "type": "currency",
+      "description": "What the store marked as paid by hand, without a payment"
+    },
+    "marked_with": {
+      "type": "currency",
+      "description": "The payments counted when `marked_paid` was last worked out"
+    },
+    "paid_for": {
+      "type": "object",
+      "description": "Each item’s quantity and value once the shopper has paid for it"
+    },
+    "refund_shares": {
+      "type": "object",
+      "description": "Who gave back what, where nobody had to be asked"
+    },
+    "rules": {
+      "type": "object",
+      "description": "The commission, shipping, tax and discount rules on the day of purchase"
+    },
+    "attention": {
+      "type": "bool",
+      "description": "A refund on this order has to be placed"
+    },
+    "to_refund": {
+      "type": "currency",
+      "description": "Paid by the shopper for items since canceled or returned, and not refunded yet"
+    },
+    "cancel_note": {
+      "type": "string",
+      "description": "What a seller last canceled, and why"
+    }
+  }
+}

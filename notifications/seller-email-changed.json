@@ -1,0 +1,17 @@
+{
+  "collection": "sellers",
+  "label": "Shop’s email address changed",
+  "description": "Tells the address a seller’s emails went to before that it was changed.",
+  "method": "email",
+  "contact": "previous_email",
+  "event": "email_changed",
+  "repeat": true,
+  "subject": "The email address of {{ name }} was changed",
+  "sample": {
+    "id": "6735c0a1e1b2c3d4e5f60713",
+    "name": "North Pier",
+    "email": "orders@northpier.example",
+    "contact_name": "Ellen Marsh",
+    "previous_email": "hello@northpier.example"
+  }
+}

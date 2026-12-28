@@ -1,0 +1,63 @@
+{
+  "description": "Card disputes on marketplace orders, as Stripe reports them.",
+  "label": "Disputes",
+  "name_field": "order_number",
+  "fields": {
+    "stripe_id": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "charge_id": {
+      "type": "string"
+    },
+    "order_id": {
+      "type": "objectid"
+    },
+    "order": {
+      "type": "link",
+      "model": "orders",
+      "key": "order_id"
+    },
+    "order_number": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "currency"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "won",
+        "lost"
+      ],
+      "default": "open"
+    },
+    "date_evidence_due": {
+      "type": "date"
+    },
+    "date_closed": {
+      "type": "date"
+    }
+  },
+  "events": {
+    "types": [
+      {
+        "id": "created"
+      },
+      {
+        "id": "updated"
+      },
+      {
+        "id": "deleted"
+      }
+    ]
+  }
+}

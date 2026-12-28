@@ -1,0 +1,106 @@
+{
+  "description": "People asking to sell on the marketplace. The store approves or declines each one.",
+  "label": "Applications",
+  "name_field": "shop_name",
+  "fields": {
+    "account_id": {
+      "type": "objectid",
+      "required": true,
+      "description": "The store account they sign in with"
+    },
+    "account": {
+      "type": "link",
+      "model": "accounts",
+      "key": "account_id"
+    },
+    "shop_name": {
+      "type": "string",
+      "required": true
+    },
+    "contact_name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "required": true
+    },
+    "phone": {
+      "type": "string"
+    },
+    "website": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string",
+      "description": "Two-letter country code: where they are paid"
+    },
+    "ships_from": {
+      "type": "string"
+    },
+    "sells": {
+      "type": "string",
+      "description": "What they sell, in their words"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "approved",
+        "declined"
+      ],
+      "default": "new"
+    },
+    "decline_reason": {
+      "type": "string",
+      "description": "Sent to the applicant"
+    },
+    "seller_id": {
+      "type": "objectid"
+    },
+    "date_reviewed": {
+      "type": "date"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "terms_accepted": {
+      "type": "date"
+    }
+  },
+  "events": {
+    "types": [
+      {
+        "id": "created"
+      },
+      {
+        "id": "updated"
+      },
+      {
+        "id": "deleted"
+      },
+      {
+        "id": "approved",
+        "conditions": {
+          "status": "approved",
+          "$record": {
+            "status": {
+              "$ne": "approved"
+            }
+          }
+        }
+      },
+      {
+        "id": "declined",
+        "conditions": {
+          "status": "declined",
+          "$record": {
+            "status": {
+              "$ne": "declined"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
