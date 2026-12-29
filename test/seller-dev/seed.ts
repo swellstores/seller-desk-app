@@ -33,13 +33,13 @@ function shop(kind: string): { account: string; backend: any } {
   const dept = (k: string) => cats.find((c) => c.name === { deck: 'Deck hardware', lighting: 'Lighting', rigging: 'Rigging and rope', below: 'Below deck', clothing: 'Knitwear' }[k])!.id;
   const page: Obj = { id: oid(), name: 'North Pier Chandlery', slug: 'north-pier-chandlery' };
   const has = !['new', 'review', 'declined'].includes(kind);
-  const ready = ['maker', 'away', 'suspended', 'eur'].includes(kind);
+  const ready = ['maker', 'away', 'suspended', 'eur', 'held'].includes(kind); // held: Stripe takes the store's money but doesn't pay their bank yet
   const seller: Obj = {
     id: oid(), account_id: account, name: 'North Pier Chandlery', slug: page.slug, category_id: page.id, status: kind === 'away' ? 'away' : kind === 'suspended' ? 'suspended' : ready ? 'active' : 'setup', email: 'orders@northpier.example', contact_name: 'Dana Whitlock', phone: '+1 207 555 0142', country: 'US', sku_prefix: 'NPC',
     ships_from: 'Rockland, Maine', about: ready ? 'We’ve cast bronze on the Rockland waterfront since 1978. Every cleat, chock and block is poured, filed and tested here, by five people and one very old furnace.' : '', shipping_policy: ready ? 'Orders leave the shop within two working days, tracked. Heavy items go by freight.' : '', returns_policy: ready ? 'Thirty days, unused. We pay the return if we sent the wrong thing.' : '', handling_days: ready ? 2 : null,
     logo: ready ? pic('logo', 400, 400) : null, banner: ready ? pic('banner', 1600, 400) : null, commission_rate: null, hold_days: null, listing_review: 'default', away_until: kind === 'away' ? at(6, 0) : null, away_message: kind === 'away' ? 'At the Annapolis boat show.' : null, suspend_reason: kind === 'suspended' ? 'Three orders were never sent. Please get in touch so we can sort it out.' : null,
     date_created: at(-240), date_active: ready ? at(-200) : null,
-    stripe: ready ? { account_id: 'acct_1', ready: true, details_submitted: true, payouts_enabled: true, due: [], country: 'US', currency: 'usd' } : kind === 'checking' ? { account_id: 'acct_1', ready: false, details_submitted: true, payouts_enabled: false, due: [] } : kind === 'stuck' ? { account_id: 'acct_1', ready: false, details_submitted: true, payouts_enabled: false, due: ['individual.verification.document'] } : {},
+    stripe: ready ? { account_id: 'acct_1', ready: true, details_submitted: true, payouts_enabled: kind !== 'held', due: kind === 'held' ? ['individual.id_number'] : [], country: 'US', currency: 'usd' } : kind === 'checking' ? { account_id: 'acct_1', ready: false, details_submitted: true, payouts_enabled: false, due: [] } : kind === 'stuck' ? { account_id: 'acct_1', ready: false, details_submitted: true, payouts_enabled: false, due: ['individual.verification.document'] } : {},
   };
   const products: Obj[] = [];
   const variants: Obj[] = [];
@@ -105,7 +105,7 @@ function shop(kind: string): { account: string; backend: any } {
     parts.at(-6)!.status = 'canceled'; parts.at(-6)!.lines.forEach((l: Obj) => { l.canceled = l.quantity; }); parts.at(-6)!.amounts = { items: 0, discounts: 0, shipping: 0, tax: 0, commission: 0, fee: 0, refunds: 0, net: 0, customer_total: 0 }; parts.at(-6)!.pay_status = 'none';
     const owes = parts[4]!; owes.pay_status = 'owes'; owes.owed = 41.4; owes.amounts = { ...owes.amounts, refunds: 41.4, net: owes.amounts.net - 41.4 };
   }
-  const stripe = fakeStripe({ balance: 1e7, accounts: { acct_1: { id: 'acct_1', country: 'US', details_submitted: true, payouts_enabled: ready, capabilities: { transfers: ready ? 'active' : 'pending' }, requirements: { currently_due: seller.stripe.due ?? [] } } } });
+  const stripe = fakeStripe({ balance: 1e7, accounts: { acct_1: { id: 'acct_1', country: 'US', details_submitted: true, payouts_enabled: ready && kind !== 'held', capabilities: { transfers: ready ? 'active' : 'pending' }, requirements: { currently_due: seller.stripe.due ?? [] } } } });
   const applied = { id: oid(), account_id: account, shop_name: 'North Pier Chandlery', email: 'hello@northpierchandlery.example', status: kind === 'declined' ? 'declined' : 'new', date_created: at(-2), decline_reason: kind === 'declined' ? 'We only take makers who produce their own work, and most of what you list is resold.' : null };
   const fake = fakeSwell({
     store: { name: 'Boardwalk', currency: 'USD', locale: 'en-US', weight_unit: 'lb' },
