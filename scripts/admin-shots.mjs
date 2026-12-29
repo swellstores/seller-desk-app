@@ -95,6 +95,7 @@ const PAGES = [
   { name: 'seller-blocked', path: `/sellers/${IDS.blocked}` },
   { name: 'seller-suspended', path: `/sellers/${IDS.suspended}` },
   { name: 'seller-setup', path: `/sellers/${IDS.fresh}` },
+  { name: 'seller-setup-closed', path: `/sellers/${IDS.fresh}`, act: async (p) => { await see(p, 'set up payments yet'); await button(p, 'Close').click(); await button(p, 'Close the shop').click(); await see(p, 'Their listings are off sale'); await p.waitForTimeout(400); if (await p.getByText('set up payments yet').count()) throw new Error('a closed shop is still asked to set up payments'); } },
   { name: 'seller-orphan', path: `/sellers/${IDS.orphan}` },
   { name: 'seller-account', path: `/sellers/${IDS.orphan}`, act: async (p) => { await button(p, 'Choose a customer').click(); await p.locator('dialog input, [role=dialog] input').first().fill('Dele.Adeyemi@example.com'); await see(p, '2 orders'); } },
   { name: 'seller-account-taken', path: `/sellers/${IDS.orphan}`, act: async (p) => { await button(p, 'Choose a customer').click(); await p.locator('dialog input, [role=dialog] input').first().fill('hello@kelprow.example'); await see(p, 'Runs Kelp Row'); } },

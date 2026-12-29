@@ -61,7 +61,7 @@ export default function Seller({ id }: { id: string }) {
           The customer account that ran it was deleted. Choose the account they use now, and they get their listings, orders and payments back.
         </Notice>
       )}
-      <StripeState id={s.id} stripe={stripe} name={s.name} required={defaults.require_ready} />
+      {!(out && stripe.stage === "none" && !totals.some((t: Obj) => t.upcoming + t.held > 0)) && <StripeState id={s.id} stripe={stripe} name={s.name} required={defaults.require_ready} out={out} />}
 
       <div className="split side">
         <div className="stack">
@@ -187,7 +187,7 @@ function Figures({ sales, totals, record, listings, id }: { sales: Obj[]; totals
   );
 }
 
-function StripeState({ id, stripe, name, required }: { id: string; stripe: Obj; name: string; required: boolean }) {
+function StripeState({ id, stripe, name, required, out }: { id: string; stripe: Obj; name: string; required: boolean; out: boolean }) {
   const toast = useToast();
   const session = useSession();
   const [busy, setBusy] = useState(false);
@@ -207,7 +207,7 @@ function StripeState({ id, stripe, name, required }: { id: string; stripe: Obj; 
     setBusy(false);
   };
   const [title, words]: [string, string] = ({
-    none: ["They haven’t set up payments yet", `${name} gives Stripe their details in the seller area, under Payments. ${required ? "Their listings go on sale once that’s done." : "Their listings can sell meanwhile; their payments wait."}`],
+    none: ["They haven’t set up payments yet", `${name} gives Stripe their details in the seller area, under Payments. ${out ? "What they’re due waits until that’s done." : required ? "Their listings go on sale once that’s done." : "Their listings can sell meanwhile; their payments wait."}`],
     started: ["They started with Stripe but didn’t finish", "They can pick up where they left off in the seller area, under Payments."],
     checking: ["Stripe is checking their details", "This usually takes minutes, sometimes a day or two. There’s nothing for you to do."],
     needs: [stripe.date_ready ? "Stripe stopped paying them" : "Stripe needs more from them", `Stripe asks for ${listed(stripe.needs)}. They add it in the seller area, under Payments, and waiting payments go out by themselves.`],
