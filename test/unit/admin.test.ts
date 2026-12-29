@@ -58,6 +58,9 @@ describe('overview', () => {
     const o = await overview(swell, settings, 'test', NOW);
     expect(o.sales[0]).toMatchObject({ currency: 'USD', sales: 190.3, before: 70, orders: 3, commission: 19.33, commission_before: 7 });
     expect(o.sales[0].days).toHaveLength(30);
+    const back = setup({ [at('seller-orders')]: [part(ORDER, A, 60, { amounts: amounts(60, { refunds: 27, commission_back: 3, net: 27 }) })] });
+    expect((await overview(back.swell, back.settings, 'test', NOW)).sales[0]).toMatchObject({ sales: 60, commission: 3 });
+    expect((await listParts(back.swell, {}, NOW)).results[0]).toMatchObject({ commission: 3 });
     expect(o.sales[0].days.at(-1)).toEqual({ date: '2027-01-06', amount: 0 });
     expect(o.sales[0].days.find((d: Obj) => d.date === '2027-01-04').amount).toBe(150.3);
     expect(o.sales[0].days[0]).toEqual({ date: '2026-12-08', amount: 40 });

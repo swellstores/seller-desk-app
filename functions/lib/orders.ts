@@ -133,7 +133,7 @@ async function departmentsOf(swell: StoreApi, products: readonly Obj[]): Promise
 }
 
 const major = (a: Amounts, currency: string): Obj => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, fromMinor(v, currency)]));
-const NOTHING: Amounts = { items: 0, discounts: 0, shipping: 0, tax: 0, commission: 0, fee: 0, refunds: 0, net: 0, customer_total: 0 };
+const NOTHING: Amounts = { items: 0, discounts: 0, shipping: 0, tax: 0, commission: 0, fee: 0, refunds: 0, commission_back: 0, net: 0, customer_total: 0 };
 
 // The day the last of a seller's items went out
 async function shippedAt(swell: StoreApi, orderId: string, part: SellerPart, now: number): Promise<number> {

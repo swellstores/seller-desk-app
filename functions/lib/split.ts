@@ -24,6 +24,7 @@ export interface Amounts {
   commission: number;
   fee: number;
   refunds: number; // refunds beyond the kept quantities, positive
+  commission_back: number; // the store's commission and fee given back with those refunds, positive
   net: number;
   customer_total: number; // what the shopper paid for this seller's part, before extra refunds
 }
@@ -362,13 +363,15 @@ export function splitOrder(order: Obj, owners: ReadonlyMap<string, Owner>, rules
     const giveable = rules.commission_refunded ? before : income;
     const everything = all || (customer[i]! > 0 && back[i]! >= customer[i]!);
     const refunds = everything ? giveable : portion(giveable, back[i]!, customer[i]!);
+    const cut = rules.commission_refunded ? commission + fee : 0;
+    const commissionBack = everything ? cut : portion(cut, back[i]!, customer[i]!);
     // refunded in full: whatever hasn't gone out isn't to be sent any more
     const off = everything && own.some((l) => l.ships && l.ordered > 0);
     return [{
       seller_id: p,
       item_ids: own.map((l) => l.id),
       amounts: {
-        items, discounts, shipping: shippingIn, tax: taxIncome, commission, fee, refunds, net: before - refunds, customer_total: customer[i]!,
+        items, discounts, shipping: shippingIn, tax: taxIncome, commission, fee, refunds, commission_back: commissionBack, net: before - refunds, customer_total: customer[i]!,
       },
       ship: off ? (own.some((l) => l.delivered > 0) ? 'shipped' : 'canceled') : shipStateOf(own),
       ships: own.some((l) => l.ships && l.ordered > 0),

@@ -70,6 +70,9 @@ export async function countsOf(swell: StoreApi, now: number): Promise<Counts> {
 
 export interface Sales { currency: string; sales: number; before: number; orders: number; commission: number; commission_before: number; days: { date: string; amount: number }[] }
 
+// What the store keeps of its commission and fee, after what went back with refunds
+const keptOf = (a: Obj | undefined, c: string): number => toMinor(a?.commission, c) + toMinor(a?.fee, c) - toMinor(a?.commission_back, c);
+
 // Thirty days of sales and what the store kept, against the thirty before, a currency at a time
 export function salesOf(rows: readonly Obj[], now: number): Sales[] {
   const days = Array.from({ length: 30 }, (_, i) => iso(now - (29 - i) * DAY_MS).slice(0, 10));
@@ -80,7 +83,7 @@ export function salesOf(rows: readonly Obj[], now: number): Sales[] {
     by.set(c, s);
     const day = iso(Date.UTC(num(r.year), 0, num(r.day))).slice(0, 10);
     const items = toMinor(r.items, c);
-    const kept = toMinor(r.commission, c) + toMinor(r.fee, c);
+    const kept = keptOf(r, c);
     if (s.days.has(day)) {
       s.sales += items;
       s.commission += kept;
@@ -137,7 +140,7 @@ export async function overview(swell: StoreApi, settings: AppSettings, environme
     swell.get(SELLER_ORDERS, { where: STUCK, group: { hold_reason: true, orders: { $sum: 1 } } }).then(resultsOf),
     swell.get(SELLER_ORDERS, {
       where: { status: { $ne: 'canceled' }, date_ordered: { $gte: from } },
-      group: { currency: true, year: { $year: 'date_ordered' }, day: { $dayOfYear: 'date_ordered' }, items: { $sum: 'amounts.items' }, commission: { $sum: 'amounts.commission' }, fee: { $sum: 'amounts.fee' }, orders: { $sum: 1 } },
+      group: { currency: true, year: { $year: 'date_ordered' }, day: { $dayOfYear: 'date_ordered' }, items: { $sum: 'amounts.items' }, commission: { $sum: 'amounts.commission' }, fee: { $sum: 'amounts.fee' }, commission_back: { $sum: 'amounts.commission_back' }, orders: { $sum: 1 } },
     }).then(resultsOf),
     dueOf(swell),
     swell.get(SELLER_ORDERS, { where: { status: { $ne: 'canceled' }, date_ordered: { $gte: iso(since) } }, group: { seller_id: true, currency: true, items: { $sum: 'amounts.items' }, orders: { $sum: 1 } } }).then(resultsOf),
@@ -303,7 +306,7 @@ export async function sellerDetail(swell: StoreApi, settings: AppSettings, id: u
   const listings = (where: Obj) => countWhere(swell, '/products', { ...mine, ...where });
   const [totals, record, sales, orders, late, moves, application, live, review, hidden, drafts, page, account] = await Promise.all([
     totalsOf(swell, String(s.id)), onTimeOf(swell, String(s.id)),
-    swell.get(SELLER_ORDERS, { where: { seller_id: s.id, status: { $ne: 'canceled' }, date_ordered: { $gte: iso(now - 30 * DAY_MS) } }, group: { currency: true, items: { $sum: 'amounts.items' }, commission: { $sum: 'amounts.commission' }, fee: { $sum: 'amounts.fee' }, orders: { $sum: 1 } } }).then(resultsOf),
+    swell.get(SELLER_ORDERS, { where: { seller_id: s.id, status: { $ne: 'canceled' }, date_ordered: { $gte: iso(now - 30 * DAY_MS) } }, group: { currency: true, items: { $sum: 'amounts.items' }, commission: { $sum: 'amounts.commission' }, fee: { $sum: 'amounts.fee' }, commission_back: { $sum: 'amounts.commission_back' }, orders: { $sum: 1 } } }).then(resultsOf),
     swell.get(SELLER_ORDERS, { where: { seller_id: s.id }, sort: 'date_ordered desc', limit: 5 }),
     countWhere(swell, SELLER_ORDERS, { seller_id: s.id, ...lateWhere(now) }),
     swell.get(TRANSFERS, { where: { seller_id: s.id }, sort: 'date_created desc', limit: 5 }),
@@ -323,7 +326,7 @@ export async function sellerDetail(swell: StoreApi, settings: AppSettings, id: u
     account: accountRef(account), stripe: stripeOf(s),
     defaults: { rate: settings.default_rate, hold_days: settings.stripe.hold_days, pay_when: settings.stripe.pay_when, handling_days: settings.sellers.handling_days, listing_review: settings.sellers.listing_review, trusted_after: settings.sellers.trusted_after, require_ready: settings.stripe.require_ready },
     totals, record, late,
-    sales: resultsOf({ results: sales }).map((r) => ({ currency: String(r.currency), sales: fromMinor(toMinor(r.items, String(r.currency)), String(r.currency)), commission: fromMinor(toMinor(r.commission, String(r.currency)) + toMinor(r.fee, String(r.currency)), String(r.currency)), orders: num(r.orders) })),
+    sales: resultsOf({ results: sales }).map((r) => ({ currency: String(r.currency), sales: fromMinor(toMinor(r.items, String(r.currency)), String(r.currency)), commission: fromMinor(keptOf(r, String(r.currency)), String(r.currency)), orders: num(r.orders) })),
     orders: { count: countOf(orders), results: resultsOf(orders).map((o) => partRow(o, now)) },
     moves: { count: countOf(moves), results: resultsOf(moves).map(moveRow) },
     listings: { live, review, hidden, drafts },
@@ -640,7 +643,7 @@ async function decide(swell: StoreApi, id: string, body: Obj, note: string, user
 
 export const partRow = (so: Obj, now: number): Obj => ({
   ...orderRow(so, now), order_id: String(so.order_id ?? ''), order_number: so.order_number ?? null, seller: { id: String(so.seller_id ?? ''), name: so.seller_name ?? 'Deleted seller' },
-  commission: num(so.amounts?.commission) + num(so.amounts?.fee), canceled_by: so.canceled_by ?? null, attention: so.attention === true, error: so.settle_error ?? null, retry_at: so.retry_at ?? null, trying: so.needs_settle === true && !so.retry_at,
+  commission: fromMinor(keptOf(so.amounts, String(so.currency)), String(so.currency)), canceled_by: so.canceled_by ?? null, attention: so.attention === true, error: so.settle_error ?? null, retry_at: so.retry_at ?? null, trying: so.needs_settle === true && !so.retry_at,
 });
 const moveRow = (m: Obj): Obj => ({
   id: String(m.id), kind: m.kind, status: m.status, amount: num(m.amount), currency: m.currency, date: m.date_done ?? m.date_created ?? null, error: m.error ?? null, stripe_id: m.stripe_id ?? null,

@@ -134,7 +134,7 @@ describe('splitOrder: canceled and returned items', () => {
 describe('splitOrder: refunds beyond that', () => {
   it('is the only seller’s when there is one', () => {
     const r = splitOrder(orderOf([{ price: 100 }], { refund_total: 25 }), owners('a'), RULES);
-    expect(part(r, 'a').amounts).toMatchObject({ refunds: 2250, net: 6750 });
+    expect(part(r, 'a').amounts).toMatchObject({ refunds: 2250, commission_back: 250, net: 6750 });
     expect(r.to_place).toBe(0);
   });
   it('gives everything back when the whole order is refunded', () => {
@@ -143,6 +143,14 @@ describe('splitOrder: refunds beyond that', () => {
     expect(r.sellers.map((s) => s.amounts.net)).toEqual([0, 0]);
     const kept = splitOrder(o, owners('a', 'b'), { ...RULES, commission_refunded: false });
     expect(kept.sellers.map((s) => s.amounts.net)).toEqual([-600, -400]);
+  });
+  it('gives the commission and fee on it back too, unless the store keeps them', () => {
+    const o = orderOf([{ price: 60 }], { refund_total: 30 });
+    const back = (refund_total: number, rules: SplitRules) => part(splitOrder({ ...o, refund_total }, owners('a'), rules), 'a').amounts.commission_back;
+    expect(back(0, RULES)).toBe(0);
+    expect(back(30, { ...RULES, fixed_fee: 1 })).toBe(350);
+    expect(back(60, { ...RULES, fixed_fee: 1 })).toBe(700);
+    expect(back(60, { ...RULES, commission_refunded: false })).toBe(0);
   });
   it('asks the store when it can’t tell who, and charges no one meanwhile', () => {
     const o = orderOf([{ price: 60 }, { price: 40 }], { refund_total: 15 });
@@ -215,6 +223,10 @@ describe('splitOrder: always adds up', () => {
       expect(r.sellers.every((x) => x.amounts.net >= 0)).toBe(true);
       expect(nets - r.to_place).toBeLessThanOrEqual(kept(o) + items.length + 1);
       if (whole) expect(nets).toBe(0);
+      for (const { amounts: a } of r.sellers) {
+        expect(a.commission + a.fee - a.commission_back).toBeGreaterThanOrEqual(0);
+        if (whole) expect(a.commission_back).toBe(a.commission + a.fee);
+      }
     }
   });
 });

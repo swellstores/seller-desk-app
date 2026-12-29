@@ -153,6 +153,9 @@
         "refunds": {
           "type": "currency"
         },
+        "commission_back": {
+          "type": "currency"
+        },
         "net": {
           "type": "currency"
         },

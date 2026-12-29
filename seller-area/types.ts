@@ -35,7 +35,7 @@ export interface OrderRow {
 }
 export interface Line { item_id: string; product_id: string | null; name: string; variant: string | null; options: string | null; sku: string | null; image: string | null; price: number; total: number; rate: number; ships: boolean; quantity: number; canceled: number; returned: number; shipped: number; left: number }
 export interface Buyer { name?: string; phone?: string; address1?: string; address2?: string; city?: string; state?: string; zip?: string; country?: string; note?: string }
-export interface Amounts { items: number; discounts: number; shipping: number; tax: number; commission: number; fee: number; refunds: number; net: number; customer_total: number }
+export interface Amounts { items: number; discounts: number; shipping: number; tax: number; commission: number; fee: number; refunds: number; commission_back?: number; net: number; customer_total: number }
 export interface Shipment { id: string; date: string; carrier: string | null; tracking_code: string | null; tracking_url: string | null; items: { item_id: string; name: string; variant: string | null; quantity: number | null }[] }
 export interface OrderDetail extends Omit<OrderRow, 'buyer'> { buyer: Buyer; lines: Line[]; amounts: Amounts; shipments: Shipment[]; payments: { id: string; kind: 'transfer' | 'reversal' | 'offset'; amount: number; date: string }[] }
 export type ListingStatus = 'draft' | 'in_review' | 'live' | 'changes_requested' | 'hidden';
