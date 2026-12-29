@@ -103,6 +103,9 @@ function shop(kind: string): { account: string; backend: any } {
     order(0, 4, [[5, 1]], 'to_ship');
     order(0, 2, [[3, 1], [9, 2], [7, 10]], 'to_ship');
     parts.at(-6)!.status = 'canceled'; parts.at(-6)!.lines.forEach((l: Obj) => { l.canceled = l.quantity; }); parts.at(-6)!.amounts = { items: 0, discounts: 0, shipping: 0, tax: 0, commission: 0, fee: 0, refunds: 0, net: 0, customer_total: 0 }; parts.at(-6)!.pay_status = 'none';
+    // paid, then part of it taken back for a refund
+    const back = parts.findLast((p) => p.pay_status === 'paid')!; back.amounts = { ...back.amounts, refunds: 18, net: back.amounts.net - 18 }; back.transferred = back.amounts.net;
+    transfers.push({ ...transfers.findLast((t) => t.seller_order_id === back.id)!, id: oid(), kind: 'reversal', amount: -18, date_done: at(-1), date_created: at(-1) });
     const owes = parts[4]!; owes.pay_status = 'owes'; owes.owed = 41.4; owes.amounts = { ...owes.amounts, refunds: 41.4, net: owes.amounts.net - 41.4 };
   }
   const stripe = fakeStripe({ balance: 1e7, accounts: { acct_1: { id: 'acct_1', country: 'US', details_submitted: true, payouts_enabled: ready && kind !== 'held', capabilities: { transfers: ready ? 'active' : 'pending' }, requirements: { currently_due: seller.stripe.due ?? [] } } } });

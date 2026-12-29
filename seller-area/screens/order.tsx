@@ -56,7 +56,7 @@ export function OrderScreen({ id }: { id: string }) {
           <section class="block" aria-labelledby="earn"><header><h2 id="earn">What you get</h2>{(() => { const c = moneyChip(o.money); return c ? <Chip tone={c.tone}>{c.text}</Chip> : null; })()}</header>
             <Breakdown amounts={o.amounts} currency={o.currency} rates={o.lines.map((l) => l.rate)} />
             {o.money.state === 'held' ? <Notice tone="warn">{heldWhy(o.money)}{o.money.reason === 'seller_not_ready' ? <> <a href={to('payments')}>Set up payments</a></> : null}</Notice> : o.money.state !== 'none' ? <p class="muted">{moneyWhen(o.money, me.sell, seller, o.currency)}</p> : null}
-            {o.payments.length > 1 || (o.payments.length && o.money.sent !== o.money.due) ? <dl class="lines small">{o.payments.map((p) => <div key={p.id}><dt>{day(p.date)}, {p.kind === 'transfer' ? 'sent to you' : p.kind === 'reversal' ? 'taken back' : 'kept for what you owed'}</dt><dd>{money(p.kind === 'reversal' ? -p.amount : p.amount, o.currency)}</dd></div>)}</dl> : null}
+            {o.payments.length > 1 || (o.payments.length && o.money.sent !== o.money.due) ? <dl class="lines small">{o.payments.map((p) => <div key={p.id}><dt>{day(p.date)}, {p.kind === 'transfer' ? 'sent to you' : p.kind === 'reversal' ? 'taken back' : 'kept for what you owed'}</dt><dd>{money(p.amount, o.currency)}</dd></div>)}</dl> : null}
           </section>
         </aside>
       </div>

@@ -143,7 +143,7 @@ order(12, [{ good: 7, quantity: 3, part: { ...shipped(12, false), pay_status: 'h
 order(11, [{ good: 6, quantity: 2, part: { ...shipped(11, false), pay_status: 'held', hold_reason: 'stripe_error', retries: 1, retry_at: day(0.1), settle_error: 'This account can’t receive transfers in this currency.' } }]);
 order(10, [{ good: 8, part: { ...shipped(10, false), pay_status: 'held', hold_reason: 'seller_not_ready' } }]);
 order(20, [{ good: 5, part: { ...shipped(20, false), pay_status: 'owes', owed: 12.5, refund: 38 } }]);
-transfers.push({ id: hex(14, 900), kind: 'reversal', status: 'done', seller_id: sellers[3]!.id, seller_order_id: parts.at(-1)!.id, order_id: orders.at(-1)!.id, order_number: orders.at(-1)!.number, amount: 25.5, currency: 'USD', date_created: day(-2), date_done: day(-2) });
+transfers.push({ id: hex(14, 900), kind: 'reversal', status: 'done', seller_id: sellers[3]!.id, seller_order_id: parts.at(-1)!.id, order_id: orders.at(-1)!.id, order_number: orders.at(-1)!.number, amount: -25.5, currency: 'USD', date_created: day(-2), date_done: day(-2) });
 order(3, [{ good: 1, part: { currency: 'EUR' } }], { currency: 'EUR' });
 
 const decisions = [

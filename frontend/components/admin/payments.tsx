@@ -230,7 +230,7 @@ export function MoveTable({ rows, sellers }: { rows: Obj[]; sellers?: boolean })
             </td>
             <td className="num" data-label="Amount">
               {m.kind === "transfer" ? "" : "−"}
-              {money(m.amount, m.currency)}
+              {money(Math.abs(m.amount), m.currency)}
             </td>
           </tr>
         ))}

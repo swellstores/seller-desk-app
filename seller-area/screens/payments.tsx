@@ -40,7 +40,7 @@ export function Payments({ query }: { query: URLSearchParams }) {
       {error ? <Trouble error={error} again={again} /> : !data || past ? <Bones rows={5} /> : !data.results.length ? <Empty icon="payments" title={none}>{tab === 'paid' ? 'Payments show up here as they leave for your bank.' : me.sell.pay_when === 'paid' ? `Your share of an order is sent ${seller.hold_days ? `${plural(seller.hold_days, 'day')} after it’s paid` : 'once it’s paid'}.` : `Your share of an order is sent ${seller.hold_days ? `${plural(seller.hold_days, 'day')} after it ships` : 'when it ships'}.`}</Empty> : (
         <>
           {tab === 'paid' ? <div class="rows paid"><ul>{data.results.map((r) => (
-            <li key={r.id}><span class="on">{day(r.date)}</span><div class="what"><a class="cover" href={to(`orders/${r.order_id}`)}>Order {r.number}</a><p>{r.kind === 'transfer' ? 'Sent to your Stripe account' : r.kind === 'reversal' ? 'Taken back for a refund' : 'Kept for what you owed'}</p></div><div class="money"><span>{money(r.kind === 'reversal' ? -r.amount : r.amount, r.currency)}</span></div></li>
+            <li key={r.id}><span class="on">{day(r.date)}</span><div class="what"><a class="cover" href={to(`orders/${r.order_id}`)}>Order {r.number}</a><p>{r.kind === 'transfer' ? 'Sent to your Stripe account' : r.kind === 'reversal' ? 'Taken back for a refund' : 'Kept for what you owed'}</p></div><div class="money"><span>{money(r.amount, r.currency)}</span></div></li>
           ))}</ul></div> : <div class="rows due"><ul>{data.results.map((r) => {
             const chip = moneyChip(r.money);
             return (

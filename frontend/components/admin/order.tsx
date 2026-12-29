@@ -191,7 +191,7 @@ function Part({ p }: { p: Obj }) {
             <ul className="plain">
               {p.moves.map((m: Obj) => (
                 <li key={m.id}>
-                  {money(m.amount, m.currency)} {MOVE[m.kind]?.toLowerCase() ?? m.kind}
+                  {money(Math.abs(m.amount), m.currency)} {MOVE[m.kind]?.toLowerCase() ?? m.kind}
                   {m.status !== "done" && <span className="muted"> ({m.status === "failed" ? "failed" : "on its way"})</span>} <span className="muted">{day(m.date)}</span>
                 </li>
               ))}
