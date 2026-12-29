@@ -32,8 +32,9 @@ export function fakeStripe(options: FakeStripeOptions = {}) {
   const parse = (body: string) => {
     const out: any = {};
     new URLSearchParams(body).forEach((v, k) => {
-      const m = /^(\w+)\[(\w+)\]$/.exec(k);
-      if (m) (out[m[1]!] ??= {})[m[2]!] = v;
+      const m = /^(\w+)\[(\w+)\](?:\[(\w+)\])?$/.exec(k);
+      if (m?.[3]) ((out[m[1]!] ??= {})[m[2]!] ??= {})[m[3]] = v;
+      else if (m) (out[m[1]!] ??= {})[m[2]!] = v;
       else out[k] = v;
     });
     return out;
@@ -47,6 +48,7 @@ export function fakeStripe(options: FakeStripeOptions = {}) {
     if (p === '/accounts') {
       if (options.noConnect) return no(400, '', 'You can only create new accounts if you\'ve signed up for Connect');
       if (method === 'GET') return { status: 200, body: { data: Object.values(state.profiles) } };
+      if (!body.capabilities?.card_payments) return no(400, '', 'Your platform needs approval for accounts to have requested the `transfers` capability without the `card_payments` capability.');
       const a = { id: `acct_${Object.keys(state.profiles).length + 1}`, country: body.country, email: body.email, details_submitted: false, payouts_enabled: false, capabilities: { transfers: 'inactive' }, requirements: { currently_due: ['external_account'] } };
       state.profiles[a.id] = a;
       return { status: 200, body: a };

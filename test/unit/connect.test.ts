@@ -36,6 +36,15 @@ describe('a seller’s Stripe account', () => {
     const link = t.bank.state.calls.find((c) => c.path === '/account_links')!.body;
     expect(link).toMatchObject({ refresh_url: 'https://shop.example/seller?stripe=again#/payments', return_url: 'https://shop.example/seller?stripe=done#/payments' });
   });
+  it('is made once the store has put right what Stripe refused', async () => {
+    const t = setup();
+    t.bank.state.next.push({ status: 400, code: '', message: 'Please review the responsibilities of managing losses for connected accounts' });
+    expect((await startOnboarding(t.swell, t.stripe, t.me(), body, NOW)).errors!._form).toMatch(/contact the store/);
+    expect((await startOnboarding(t.swell, t.stripe, t.me(), body, NOW)).url).toMatch(/acct_1/);
+    // Stripe repeats a refusal for a day to the same idempotency key
+    const keys = t.bank.state.calls.filter((c) => c.method === 'POST' && c.path === '/accounts').map((c) => c.key);
+    expect(keys).toEqual([null, null]);
+  });
   it('needs a country and a safe address to come back to', async () => {
     const t = setup();
     expect((await startOnboarding(t.swell, t.stripe, { ...t.me(), country: null }, body, NOW)).errors).toHaveProperty('country');

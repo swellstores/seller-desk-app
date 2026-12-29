@@ -56,22 +56,28 @@ export async function startOnboarding(swell: StoreApi, stripe: Stripe, seller: O
   const back = safeReturn(body.return_to);
   if (!back) return { errors: { [FORM]: 'Reload the page and try again.' } };
   try {
-    let account = seller.stripe?.account_id as string | undefined;
-    if (account && seller.stripe?.disabled_reason === 'disconnected') account = undefined;
     // Stripe can't move an account to another country: until its details are in, a new one is made instead
     // and kept, for a seller who changes their mind and back
     const asked = String(body.country ?? '').toUpperCase();
-    const moves = /^[A-Z]{2}$/.test(asked) && asked !== String(seller.country ?? '').toUpperCase() && (!account || seller.stripe?.details_submitted !== true);
+    const plan = (s: Obj) => {
+      const account = s.stripe?.disabled_reason === 'disconnected' ? undefined : (s.stripe?.account_id as string | undefined);
+      const moves = /^[A-Z]{2}$/.test(asked) && asked !== String(s.country ?? '').toUpperCase() && (!account || s.stripe?.details_submitted !== true);
+      return { account, moves, country: moves ? asked : String(s.country ?? '').toUpperCase() };
+    };
+    let { account, moves, country } = plan(seller);
     if (!account || moves) {
-      const country = moves ? asked : String(seller.country ?? '').toUpperCase();
       if (!/^[A-Z]{2}$/.test(country)) return { errors: { country: 'Choose the country you’re paid in.' } };
-      const before = seller.stripe?.disabled_reason === 'disconnected' ? null : seller.stripe?.accounts?.[country];
-      const made = isAccountId(before) ? await stripe.get(`/accounts/${before}`) : await stripe.post('/accounts', newAccountParams({ id: String(seller.id), email: seller.email, country, url: null, name: seller.name }), {
-        // the same seller clicking twice gets one account; another country, or one they disconnected, a new one
-        key: `seller-desk:account:${seller.id}:${country}:${seller.stripe?.account_id ?? 'first'}`,
+      // One at a time, so clicking twice gets one account. Not by an idempotency key: Stripe repeats a refusal for a day,
+      // also after the store has put right what it refused.
+      account = await withLock(swell, `stripe:${seller.id}`, async () => {
+        const s: Obj = await swell.get(`${SELLERS}/${seller.id}`);
+        ({ account, moves, country } = plan(s));
+        if (account && !moves) return account;
+        const before = s.stripe?.disabled_reason === 'disconnected' ? null : s.stripe?.accounts?.[country];
+        const made = isAccountId(before) ? await stripe.get(`/accounts/${before}`) : await stripe.post('/accounts', newAccountParams({ id: String(s.id), email: s.email, country, url: null, name: s.name }));
+        await swell.put(`${SELLERS}/${s.id}`, { ...(moves ? { country } : {}), stripe: { ...accountState(made), due: undefined, date_checked: iso(now), accounts: { [country]: String(made.id) } } });
+        return String(made.id);
       });
-      account = String(made.id);
-      await swell.put(`${SELLERS}/${seller.id}`, { ...(moves ? { country } : {}), stripe: { ...accountState(made), due: undefined, date_checked: iso(now), accounts: { [country]: account } } });
     }
     const link = await stripe.post('/account_links', { account, type: 'account_onboarding', refresh_url: `${back}?stripe=again#/payments`, return_url: `${back}?stripe=done#/payments`, collection_options: { fields: 'eventually_due' } });
     return { url: String(link.url) };

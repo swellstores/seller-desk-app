@@ -17,7 +17,7 @@ How it works, the payout rules and the hard cases are in [docs/design.md](docs/d
 ## Setup
 
 1. **Stripe.** Your store takes cards through Stripe, and [Connect](https://dashboard.stripe.com/connect) is turned on in the same Stripe account.
-2. **Key.** In Stripe, make a [restricted key](https://dashboard.stripe.com/apikeys) that can write Connect accounts, account links, login links, transfers and webhook endpoints, and read charges. Enter it in Apps › Seller Desk › Settings › **Payments to sellers**, then choose **Check Stripe**: it tests the key and sets up the webhook. Use a test key in the test environment.
+2. **Key.** In Stripe, make a [restricted key](https://dashboard.stripe.com/apikeys) that can write Connect accounts, account links, login links, transfers and webhook endpoints, and read balance, charges, payment intents and disputes. Enter it in Apps › Seller Desk › Settings › **Payments to sellers**, then choose **Check Stripe**: it tests the key and sets up the webhook. Use a test key in the test environment.
 3. **Commission.** Set your rate in **Commission**. A department (category) or a seller can have its own.
 4. **Terms.** Put your seller terms on a page and enter its address in **Sellers and listings**.
 5. **Link to it.** Add `/seller` to your storefront's menu or footer.

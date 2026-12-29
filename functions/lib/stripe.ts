@@ -156,12 +156,13 @@ export function accountState(raw: Obj): AccountState {
 }
 
 // An account the seller runs from Stripe's Express dashboard: the store pays Stripe's fees and covers losses, Stripe
-// collects what the law asks for. It can only receive transfers.
+// collects what the law asks for. It only ever receives transfers: card payments are asked for because Stripe gives
+// `transfers` alone only to platforms it has approved for that.
 export const newAccountParams = (seller: { id: string; email: string; country: string; url: string | null; name: string }): Obj => ({
   country: seller.country,
   email: seller.email,
   controller: { fees: { payer: 'application' }, losses: { payments: 'application' }, stripe_dashboard: { type: 'express' } },
-  capabilities: { transfers: { requested: true } },
+  capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
   business_profile: { name: seller.name, ...(seller.url ? { url: seller.url } : {}) },
   metadata: { swell_seller_id: seller.id },
 });
