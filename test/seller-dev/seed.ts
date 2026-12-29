@@ -106,7 +106,7 @@ function shop(kind: string): { account: string; backend: any } {
     const owes = parts[4]!; owes.pay_status = 'owes'; owes.owed = 41.4; owes.amounts = { ...owes.amounts, refunds: 41.4, net: owes.amounts.net - 41.4 };
   }
   const stripe = fakeStripe({ balance: 1e7, accounts: { acct_1: { id: 'acct_1', country: 'US', details_submitted: true, payouts_enabled: ready, capabilities: { transfers: ready ? 'active' : 'pending' }, requirements: { currently_due: seller.stripe.due ?? [] } } } });
-  const applied = { id: oid(), account_id: account, shop_name: 'North Pier Chandlery', status: kind === 'declined' ? 'declined' : 'new', date_created: at(-2), decline_reason: kind === 'declined' ? 'We only take makers who produce their own work, and most of what you list is resold.' : null };
+  const applied = { id: oid(), account_id: account, shop_name: 'North Pier Chandlery', email: 'hello@northpierchandlery.example', status: kind === 'declined' ? 'declined' : 'new', date_created: at(-2), decline_reason: kind === 'declined' ? 'We only take makers who produce their own work, and most of what you list is resold.' : null };
   const fake = fakeSwell({
     store: { name: 'Boardwalk', currency: 'USD', locale: 'en-US', weight_unit: 'lb' },
     settings: { stripe: { stripe_key: kind === 'nokey' ? '' : 'rk_test_localonly123', hold_days: 7, pay_when: 'shipped', require_ready: true }, commission: { default_rate: 10 }, sellers: { applications: true, listing_review: 'all', handling_days: 3, terms_url: '/pages/seller-terms' } },

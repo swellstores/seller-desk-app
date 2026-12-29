@@ -1,6 +1,6 @@
 // Before someone has a shop: what selling here costs, the application, and where it stands
-import { useRef, useState } from 'preact/hooks';
-import { send } from '../lib/api';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { send, stale } from '../lib/api';
 import { COUNTRIES } from '../lib/countries';
 import { countryName, day, money, percent, TheStore, sellOn } from '../lib/format';
 import type { Errors, Me } from '../types';
@@ -31,11 +31,16 @@ export function Guest({ me, signIn }: { me: Me | undefined; signIn: (path: strin
 }
 
 export function Review({ me }: { me: Me }) {
+  // left open, it moves on by itself once the store has decided
+  useEffect(() => {
+    const t = setInterval(() => { if (document.visibilityState === 'visible') stale('me'); }, 60_000);
+    return () => clearInterval(t);
+  }, []);
   return (
     <div class="door">
       <Title>We’re reading your application</Title>
-      <p class="lead">You applied as <strong>{me.application?.shop_name}</strong>{me.application?.date ? ` on ${day(me.application.date, { long: true })}` : ''}. We’ll answer at the email address you gave us.</p>
-      <ol class="next"><li><strong>We read it</strong><span>And look at what you sell.</span></li><li><strong>You get an email</strong><span>With a link back to this page.</span></li><li><strong>You set up your shop</strong><span>Payments with Stripe, then your first listing.</span></li></ol>
+      <p class="lead">You applied as <strong>{me.application?.shop_name}</strong>{me.application?.date ? ` on ${day(me.application.date, { long: true })}` : ''}. There’s nothing more to do for now. We’ll email {me.application?.email ? <strong>{me.application.email}</strong> : 'you'} when we’ve decided.</p>
+      <ol class="next"><li aria-current="step"><strong>We read it</strong><span>And look at what you sell. This is happening now.</span></li><li><strong>You get an email</strong><span>With a link back to this page.</span></li><li><strong>You set up your shop</strong><span>Payments with Stripe, then your first listing.</span></li></ol>
     </div>
   );
 }

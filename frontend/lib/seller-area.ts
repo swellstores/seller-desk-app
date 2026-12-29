@@ -74,7 +74,7 @@ async function me(c: Call) {
     state: !id ? "guest" : seller ? "seller" : last?.status === "new" || last?.status === "approved" ? "review" : last?.status === "declined" ? "declined" : "apply",
     store, sell: sellInfo(c.settings, store.currency), carriers: CARRIER_LIST, now: new Date(c.now).toISOString(),
     account: isObj(account) ? { name: account.name ?? "", first_name: account.first_name ?? "", email: account.email ?? "", phone: account.phone ?? "" } : null,
-    application: last ? { shop_name: last.shop_name, date: last.date_created, reason: last.status === "declined" ? last.decline_reason ?? null : null } : null,
+    application: last ? { shop_name: last.shop_name, email: last.email, date: last.date_created, reason: last.status === "declined" ? last.decline_reason ?? null : null } : null,
     seller: seller ? await profileFor(c, seller) : null,
     // whether what they send in is looked at before it's on sale
     review: seller ? await needsReview(c.backend, c.settings, seller) : null,

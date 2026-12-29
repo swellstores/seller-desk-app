@@ -63,7 +63,7 @@ h1,.title h2,.door h2{font:600 28px/1.2 var(--swell-font-heading,inherit);letter
 .backlink{display:inline-flex;align-items:center;gap:4px;margin-inline-start:-4px;color:var(--m);text-decoration:none;font-size:14px;justify-self:start}
 .backlink:hover{color:var(--t)}
 .sub{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;color:var(--m);margin-top:-18px}
-.lead{font-size:17px;line-height:1.55;max-width:60ch;text-wrap:pretty}
+.lead{font-size:17px;line-height:1.55;max-width:60ch;text-wrap:pretty;overflow-wrap:anywhere}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:40px 48px;align-items:start}
 .pair{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px 56px;align-items:start}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
@@ -398,6 +398,7 @@ address{display:grid;line-height:1.5}
 ol.next{display:grid;gap:18px;counter-reset:n;margin-top:12px}
 ol.next li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;gap:0 14px}
 ol.next li::before{content:counter(n);grid-row:span 2;width:28px;height:28px;border:1px solid var(--edge);border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600}
+ol.next [aria-current]::before{background:var(--t);color:var(--bg);border-color:var(--t)}
 ol.next span{color:var(--m)}
 
 /* over the page */

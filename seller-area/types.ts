@@ -21,7 +21,7 @@ export interface Me {
   state: 'guest' | 'apply' | 'review' | 'declined' | 'seller';
   store: Store; sell: Sell; carriers: { id: string; name: string }[]; now: string;
   account: { name: string; first_name: string; email: string; phone: string } | null;
-  application: { shop_name: string; date: string; reason: string | null } | null;
+  application: { shop_name: string; email: string; date: string; reason: string | null } | null;
   seller: Seller | null;
   review: boolean | null;
   kept?: true; // from this tab's own memory: the server hasn't answered yet
