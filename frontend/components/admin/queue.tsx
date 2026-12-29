@@ -48,11 +48,19 @@ export function useQueue(rows: Obj[] | undefined, listPath: string, detail: (id:
     const next = rows?.[at + by];
     if (next) open(next.id);
   };
+  const last = useRef(0);
   const decide: Queue["decide"] = async ({ path, body, done, failed }) => {
+    // the next one opens under the pointer: the second click of a double-click isn't a decision on it
+    if (Date.now() - last.current < 600) return false;
+    last.current = Date.now();
     const decided = id;
     const next = rows?.[at + 1]?.id ?? rows?.[at - 1]?.id ?? null;
-    const undo = [
-      patch<Obj>(listPath, (d) => ({ ...d, count: Math.max(0, d.count - 1), results: d.results.filter((r: Obj) => r.id !== decided) })),
+    const changes = [
+      patch<Obj>(listPath, (d) => {
+        const results = d.results.filter((r: Obj) => r.id !== decided);
+        if (results.length === d.results.length) return d;
+        return { ...d, results, count: Math.max(0, d.count - 1), counts: d.counts?.[d.tab] ? { ...d.counts, [d.tab]: d.counts[d.tab] - 1 } : d.counts };
+      }),
       ...(waiting ? [patch<Obj>("/session", (s) => ({ ...s, counts: { ...s.counts, [count]: Math.max(0, s.counts[count] - 1) } }))] : []),
     ];
     open(next);
@@ -60,17 +68,18 @@ export function useQueue(rows: Obj[] | undefined, listPath: string, detail: (id:
     try {
       const answer = await post<Obj>(path, body);
       if (!answer.errors) {
+        changes.forEach((c) => c.settle());
         toast(typeof done === "string" ? done : done(answer));
         refresh([detail(String(decided))]);
         return true;
       }
-      undo.forEach((u) => u());
+      changes.forEach((c) => c.undo());
       refresh([detail(String(decided))]);
       open(decided);
       if (failed) failed(answer.errors);
       else toast(Object.values(answer.errors)[0]!, true);
     } catch (err) {
-      undo.forEach((u) => u());
+      changes.forEach((c) => c.undo());
       open(decided);
       toast((err as Error).message, true);
     }

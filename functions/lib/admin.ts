@@ -800,9 +800,10 @@ export function partiesOf(parts: readonly Obj[], decisions: readonly Obj[], orde
 const REFUND_TABS: Record<string, Obj> = { open: { status: 'open' }, back: {}, done: { status: 'placed' } };
 
 export async function listRefunds(swell: StoreApi, q: Query): Promise<Obj> {
-  const tab = tabOf(q, REFUND_TABS, 'open');
   const page = pageOf(q);
   const [open, back] = await Promise.all([countWhere(swell, REFUND_DECISIONS, { status: 'open' }), countWhere(swell, '/orders', TO_REFUND)]);
+  // opens where the work is
+  const tab = tabOf(q, REFUND_TABS, !open && back ? 'back' : 'open');
   const counts = { open, back };
   if (tab === 'back') {
     const list = await swell.get('/orders', { where: TO_REFUND, sort: 'date_updated desc', limit: PAGE, page, fields: 'id,number,currency,date_created,$app' });

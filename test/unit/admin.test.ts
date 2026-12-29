@@ -426,6 +426,11 @@ describe('refunds to divide', () => {
     expect(await listRefunds(swell, { tab: 'back' })).toMatchObject({ results: [{ order_number: '1002', amount: 55, note: 'Out of stock' }] });
     expect(await listRefunds(swell, { tab: 'done' })).toMatchObject({ results: [{ shares: [{ seller: { name: 'Bosun' }, amount: 20 }] }] });
   });
+  it('opens on canceled items when there’s nothing to divide', async () => {
+    const { swell } = scene({ [at('refund-decisions')]: [] });
+    expect(await listRefunds(swell, {})).toMatchObject({ tab: 'back', results: [{ order_number: '1002' }] });
+    expect(await listRefunds(swell, { tab: 'open' })).toMatchObject({ tab: 'open', results: [] });
+  });
   it('places shares that add up, the store’s own included', async () => {
     const t = scene();
     expect(await place(t, [{ seller_id: A, amount: 33.33 }, { seller_id: B, amount: 0 }, { seller_id: null, amount: 26.67 }])).toEqual({ ok: true });

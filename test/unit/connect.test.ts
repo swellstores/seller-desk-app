@@ -18,7 +18,7 @@ const SELLERS = 'apps/seller_desk/sellers';
 const DISPUTES = 'apps/seller_desk/disputes';
 const READY = { id: 'acct_9', country: 'US', default_currency: 'usd', details_submitted: true, payouts_enabled: true, capabilities: { transfers: 'active' }, requirements: {} };
 
-function setup(db: Obj = {}, options: FakeStripeOptions = {}, settings: Obj = { stripe: { stripe_key: 'rk_test_x' } }) {
+function setup(db: Obj = {}, options: FakeStripeOptions = {}, settings: Obj = { stripe: { stripe_key: 'rk_test_12345678' } }) {
   const bank = fakeStripe(options);
   const fake = fakeSwell({ settings, stripe: bank.handle, db: { [SELLERS]: [{ id: A, name: 'North Pier', email: 'np@example.com', country: 'US', status: 'setup' }], ...db } });
   return { bank, fake, swell: functionsApi(fake.swell), stripe: stripeClient('rk_test_x'), me: () => fake.find(SELLERS, A)! };
@@ -103,6 +103,18 @@ describe('disputes', () => {
 
 describe('the webhook', () => {
   const send = (t: ReturnType<typeof setup>, body: unknown) => webhook(Object.assign(requestFor(t.fake, {}), { body, environmentId: 'test' }) as any);
+  it('asks for one that comes before the order is divided again, instead of losing it', async () => {
+    const just = new Date(Date.now() - 3000).toISOString();
+    const disputes = { dp_1: { id: 'dp_1', charge: 'ch_1', amount: 5500, currency: 'usd', reason: 'fraudulent', status: 'needs_response', created: Date.now() / 1000 } };
+    const t = setup({ orders: [{ id: O, number: '1042' }], payments: [] as Obj[] }, { disputes });
+    await expect(send(t, { type: 'charge.dispute.created', data: { object: { id: 'dp_1' } } })).rejects.toThrow();
+    t.fake.db.payments!.push({ id: 'pay1', order_id: O, transaction_id: 'ch_1', date_created: just });
+    await expect(send(t, { type: 'charge.dispute.created', data: { object: { id: 'dp_1' } } })).rejects.toThrow();
+    expect(t.fake.db[DISPUTES] ?? []).toHaveLength(0);
+    t.fake.db.orders![0]!.$app = { seller_desk: { split: true } };
+    await send(t, { type: 'charge.dispute.created', data: { object: { id: 'dp_1' } } });
+    expect(t.fake.db[DISPUTES]).toMatchObject([{ stripe_id: 'dp_1', order_id: O, status: 'open' }]);
+  });
   it('believes Stripe, not the message', async () => {
     const t = setup({}, { accounts: { acct_9: { ...READY, capabilities: { transfers: 'inactive' } } } });
     t.me().stripe = { account_id: 'acct_9', ready: false };

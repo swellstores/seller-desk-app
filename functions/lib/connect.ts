@@ -5,7 +5,7 @@ import { withLock } from './lock';
 import { FORM, type Answer } from './sellers';
 import type { StoreApi } from './store-api';
 import { accountState, isStripeId, newAccountParams, StripeError, type Stripe } from './stripe';
-import { appOf, DISPUTES, isDuplicate, isObj, resultsOf, SELLERS, type Obj } from './util';
+import { appOf, DISPUTES, isDuplicate, isObj, MINUTE_MS, resultsOf, SELLERS, type Obj } from './util';
 
 const iso = (ms: number) => new Date(ms).toISOString();
 const isAccountId = (v: unknown): v is string => typeof v === 'string' && /^acct_[A-Za-z0-9]+$/.test(v);
@@ -108,11 +108,20 @@ async function readDispute(swell: StoreApi, stripe: Stripe, id: string, now: num
   const d = await stripe.get(`/disputes/${id}`);
   const ids = [d.charge, d.payment_intent].filter(isStripeId);
   if (!ids.length) return false;
-  const payment = resultsOf(await swell.get('/payments', { where: { transaction_id: { $in: ids } }, limit: 1, fields: 'order_id' }))[0];
-  if (!payment?.order_id) return false;
+  const payment = resultsOf(await swell.get('/payments', { where: { transaction_id: { $in: ids } }, limit: 1, fields: 'order_id,date_created' }))[0];
+  // Stripe can be quicker than the store: a payment that isn't saved yet, or an order that isn't divided yet, is asked for
+  // again later. An older one is another shop's, or has nothing of a seller's in it.
+  const fresh = (ms: number) => now - ms < 10 * MINUTE_MS;
+  if (!payment?.order_id) {
+    if (fresh(Number(d.created) * 1000)) throw new Error(`the payment of dispute ${id} isn’t saved yet`);
+    return false;
+  }
   const order = await swell.get(`/orders/${payment.order_id}`, { fields: 'number,$app' });
   // a seller's: divided, or placed and waiting to be paid in full, when it finds the dispute as it's divided
-  if (appOf(order).split !== true && !isObj(appOf(order).bought)) return false;
+  if (appOf(order).split !== true && !isObj(appOf(order).bought)) {
+    if (appOf(order).split !== false && fresh(Date.parse(String(payment.date_created)))) throw new Error(`the order of dispute ${id} isn’t divided yet`);
+    return false;
+  }
   const status = DISPUTE[String(d.status)] ?? 'open';
   const currency = String(d.currency ?? 'usd').toUpperCase();
   const due = isObj(d.evidence_details) && typeof d.evidence_details.due_by === 'number' ? iso(d.evidence_details.due_by * 1000) : null;

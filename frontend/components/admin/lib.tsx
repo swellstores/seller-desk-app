@@ -13,8 +13,12 @@ export class ApiError extends Error {
   }
 }
 
-interface Entry { data?: unknown; at: number; asking?: Promise<unknown>; error?: ApiError }
+// `data` is the store's last answer with the decisions it doesn't know about yet
+interface Entry { answer?: unknown; data?: unknown; at: number; asking?: Promise<unknown>; error?: ApiError }
 const cache = new Map<string, Entry>();
+interface Change { apply: (data: unknown) => unknown; settled: boolean }
+const waiting = new Map<string, Change[]>();
+const withChanges = (path: string, answer: unknown) => (answer === undefined ? undefined : (waiting.get(path) ?? []).reduce<unknown>((data, c) => c.apply(data), answer));
 const listeners = new Set<() => void>();
 const FRESH_MS = 4_000;
 const MAX_KEPT = 200;
@@ -51,12 +55,15 @@ export function fetchPath(path: string, force = false): Promise<unknown> {
   const e = cache.get(path) ?? { at: 0 };
   if (e.asking) return e.asking;
   if (!force && e.data !== undefined && Date.now() - e.at < FRESH_MS) return Promise.resolve(e.data);
+  // decisions the store had taken in before this was asked: its answer has them
+  const known = new Set((waiting.get(path) ?? []).filter((c) => c.settled));
   const asking: Promise<unknown> = send(path).then(
     (data) => {
       // a write since then has made this answer old: the newer request is the one that counts
       if (cache.get(path)?.asking !== asking) return data;
       cache.delete(path);
-      cache.set(path, { data, at: Date.now() });
+      if (known.size) waiting.set(path, waiting.get(path)!.filter((c) => !known.has(c)));
+      cache.set(path, { answer: data, data: withChanges(path, data), at: Date.now() });
       if (cache.size > MAX_KEPT) cache.delete(cache.keys().next().value as string);
       changed();
       return data;
@@ -81,23 +88,26 @@ let round = 0;
 export function refresh(drop: string[] = []) {
   for (const [path, e] of cache) {
     if (drop.some((d) => path === d || path.startsWith(d))) cache.delete(path);
-    else cache.set(path, { data: e.data, at: 0 });
+    else cache.set(path, { answer: e.answer, data: e.data, at: 0 });
   }
   round++;
   changed();
 }
 
-// Shows a change before the store has answered. Gives back what undoes it.
-export function patch<T>(path: string, change: (data: T) => T): () => void {
-  const e = cache.get(path);
-  if (e?.data === undefined) return () => {};
-  const before = e.data;
-  cache.set(path, { ...e, data: change(before as T) });
-  changed();
-  return () => {
-    const now = cache.get(path);
-    if (now) cache.set(path, { ...now, data: before });
+// Shows a change before the store has answered, and keeps showing it over older answers that arrive in the meantime.
+// `settle` once the store has it, so the next answer replaces it; `undo` when the store refused it.
+export function patch<T>(path: string, change: (data: T) => T): { settle: () => void; undo: () => void } {
+  const c: Change = { apply: change as Change["apply"], settled: false };
+  const show = (changes: Change[]) => {
+    waiting.set(path, changes);
+    const e = cache.get(path);
+    if (e) cache.set(path, { ...e, data: withChanges(path, e.answer) });
     changed();
+  };
+  show([...(waiting.get(path) ?? []), c]);
+  return {
+    settle: () => void (c.settled = true),
+    undo: () => show((waiting.get(path) ?? []).filter((x) => x !== c)),
   };
 }
 
@@ -150,10 +160,11 @@ export function useAddress(): { path: string; query: URLSearchParams } {
   const [path = "/", search = ""] = href.split("?");
   return { path, query: new URLSearchParams(search) };
 }
-// The address with some of its query changed. Another tab or search starts at its first page.
+// The address with some of its query changed. Another tab, search or page starts at its first page and its own first row.
 export function withQuery(query: URLSearchParams, changes: Record<string, string | number | null | undefined>): string {
   const next = new URLSearchParams(query);
   if (!("page" in changes)) next.delete("page");
+  if (!("id" in changes)) next.delete("id");
   for (const [k, v] of Object.entries(changes)) {
     if (v === null || v === undefined || v === "") next.delete(k);
     else next.set(k, String(v));

@@ -58,12 +58,28 @@ const PAGES = [
   { name: 'applications-decline', path: '/applications', act: async (p, w) => { if (w < 900) await p.locator('.queue-row').first().click(); await button(p, 'Decline').click(); } },
   { name: 'applications-same', path: `/applications?id=000200000000000000000002` },
   { name: 'applications-approve', path: '/applications', act: async (p, w) => { if (w < 900) await p.locator('.queue-row').first().click(); await see(p, 'As a customer'); await p.keyboard.press('a'); await see(p, 'is approved'); await see(p, 'You already have a seller called'); } },
+  // the second click of a double-click lands on the next one's button, which isn't a decision on it
+  { name: 'applications-double', path: '/applications', act: async (p, w) => { if (w < 900) return; const n = await p.locator('.queue-row').count(); await button(p, 'Approve').dblclick(); await p.waitForTimeout(700); const left = await p.locator('.queue-row').count(); if (left !== n - 1) throw new Error(`a double-click decided ${n - left} applications`); } },
+  // two decisions in a row, with the store's answers slower than the clicks: what's decided never comes back
+  { name: 'applications-quick', path: '/applications', lag: true, act: async (p, w) => {
+    if (w < 900) return;
+    const names = () => p.locator('.queue-row strong').allTextContents();
+    const before = await names();
+    for (let i = 0; i < 2; i++) { await button(p, 'Approve').click(); if (!i) await p.waitForTimeout(1100); }
+    for (let i = 0; i < 25; i++) {
+      const back = (await names()).filter((x) => before.slice(0, 2).includes(x));
+      if (back.length) throw new Error(`${back.join()} came back after it was approved`);
+      await p.waitForTimeout(150);
+    }
+  } },
   { name: 'applications-many', path: '/applications?page=3', store: 'many' },
   { name: 'applications-empty', path: '/applications', store: 'new' },
   { name: 'listings', path: '/listings' },
   { name: 'listings-edit', path: `/listings?id=${IDS.lantern}` },
   { name: 'listings-new', path: `/listings?id=${IDS.rope}` },
   { name: 'listings-back', path: `/listings?id=${IDS.rope}`, act: async (p) => { await p.locator('.decide swell-button').first().waitFor(); await p.waitForTimeout(200); await p.keyboard.press('s'); await p.locator('.starters button').first().click(); } },
+  // another tab shows its own first listing, not the one that was open
+  { name: 'listings-tabs', path: `/listings?id=${IDS.rope}`, act: async (p, w) => { if (w < 900) return; await p.locator('.queue-open h2').waitFor(); await p.getByText('Live', { exact: true }).first().click(); await p.waitForTimeout(900); const [row, open] = [await p.locator('.queue-row strong').first().textContent(), await p.locator('.queue-open h2').textContent()]; if (row !== open) throw new Error(`the tab starts with ${row}, and ${open} is open`); } },
   { name: 'listings-photo', path: `/listings?id=${IDS.rope}`, act: async (p) => { await p.locator('.photos button').first().click(); } },
   { name: 'listings-down', path: `/listings?tab=taken_down&id=${IDS.down}` },
   { name: 'listings-approve', path: '/listings', act: async (p, w) => { if (w < 900) await p.locator('.queue-row').first().click(); await p.locator('.decide swell-button').first().waitFor(); await p.waitForTimeout(200); await p.keyboard.press('a'); await p.locator('.toast').waitFor(); await p.waitForTimeout(500); } },
@@ -133,6 +149,7 @@ async function shoot(shot, width, scheme) {
     if (shot.slow) return; // never answered: the page stays as it is while loading
     const answer = shot.out ? { status: 401, body: { error: 'Sign in' } } : shot.fail && !route.request().url().includes('/session') ? { status: 500, body: { error: 'Something went wrong. Please try again.' } }
       : await ask(route.request().method(), new URL(route.request().url()), route.request().postDataJSON() ?? {}).catch((e) => ({ status: 500, body: { error: String(e?.stack ?? e) } }));
+    if (shot.lag) await new Promise((r) => setTimeout(r, route.request().method() === 'GET' ? 700 : 900));
     if (answer.status === 500 && !shot.fail) problems.push(String(answer.body.error).split('\n').slice(0, 2).join(' '));
     return route.fulfill({ status: answer.status, contentType: 'application/json', body: JSON.stringify(answer.body) });
   });

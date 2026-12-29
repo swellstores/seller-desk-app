@@ -16,7 +16,7 @@ export default function Refunds() {
   const { query } = useAddress();
   const { data, error, busy, retry } = useApi<Obj>(`/refunds${query.size ? `?${query}` : ""}`, { keep: true });
   const dashboard = useDashboard();
-  const tab = query.get("tab") ?? "open";
+  const tab = query.get("tab") ?? data?.tab ?? "open";
   const shown = data?.tab ?? tab;
   return (
     <>
