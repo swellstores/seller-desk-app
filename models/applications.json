@@ -13,6 +13,10 @@
       "model": "accounts",
       "key": "account_id"
     },
+    "storefront_url": {
+      "type": "string",
+      "description": "The storefront they applied on, where the emails' links go"
+    },
     "shop_name": {
       "type": "string",
       "required": true

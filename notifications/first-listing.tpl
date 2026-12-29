@@ -15,7 +15,7 @@
                 <p style="margin:0 0 24px;font-size:15px;font-weight:600;">{{ store.name | escape }}</p>
                 <h1 style="margin:0 0 16px;font-size:22px;line-height:28px;font-weight:600;">{{ name | escape }} is open for business</h1>
                 <p style="margin:0 0 16px;font-size:15px;line-height:24px;">Your first listing is approved. {% if status == 'active' %}Shoppers can buy it now.{% else %}It goes on sale as soon as your payments are set up.{% endif %}</p>
-                <p style="margin:8px 0 0;"><a href="{{ store.url }}/seller" style="display:inline-block;padding:11px 20px;background-color:#14161f;color:#ffffff;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;border-radius:6px;">Open your shop</a></p>
+                <p style="margin:8px 0 0;"><a href="{{ storefront_url | default: store.url }}/seller" style="display:inline-block;padding:11px 20px;background-color:#14161f;color:#ffffff;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;border-radius:6px;">Open your shop</a></p>
                 {%- if store.support_email %}
                 <p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#667085;">Questions? Email <a href="mailto:{{ store.support_email }}" style="color:#667085;">{{ store.support_email }}</a>.</p>
                 {%- endif %}

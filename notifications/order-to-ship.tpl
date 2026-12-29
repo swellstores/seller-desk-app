@@ -27,7 +27,7 @@
                   {%- endfor %}</table>
                 <p style="margin:0 0 20px;font-size:15px;line-height:22px;"><strong>Ship to</strong><br>{{ buyer.name | escape }}<br>{{ buyer.address1 | escape }}{% if buyer.address2 %}<br>{{ buyer.address2 | escape }}{% endif %}<br>{{ buyer.city | escape }}{% if buyer.state %}, {{ buyer.state | escape }}{% endif %} {{ buyer.zip | escape }}<br>{{ buyer.country | escape }}{% if buyer.phone %}<br>{{ buyer.phone | escape }}{% endif %}</p>
                 {% if buyer.note %}<p style="margin:0 0 20px;padding:14px 16px;background-color:#f5f6f8;border-radius:6px;font-size:15px;line-height:24px;">{{ buyer.note | escape | newline_to_br }}</p>{% endif %}
-                <p style="margin:8px 0 0;"><a href="{{ store.url }}/seller#/orders/{{ id }}" style="display:inline-block;padding:11px 20px;background-color:#14161f;color:#ffffff;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;border-radius:6px;">Open the order</a></p>
+                <p style="margin:8px 0 0;"><a href="{{ seller.storefront_url | default: store.url }}/seller#/orders/{{ id }}" style="display:inline-block;padding:11px 20px;background-color:#14161f;color:#ffffff;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;border-radius:6px;">Open the order</a></p>
                 {%- if store.support_email %}
                 <p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#667085;">Questions? Email <a href="mailto:{{ store.support_email }}" style="color:#667085;">{{ store.support_email }}</a>.</p>
                 {%- endif %}

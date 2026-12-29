@@ -3,6 +3,11 @@
   "label": "Order is late",
   "description": "Reminds a seller, once, of an order past its ship-by day.",
   "method": "email",
+  "query": {
+    "expand": [
+      "seller"
+    ]
+  },
   "contact": "seller.email",
   "event": "late",
   "subject": "Order {{ number }} is late",

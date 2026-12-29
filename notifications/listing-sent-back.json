@@ -3,6 +3,11 @@
   "label": "Listing needs changes",
   "description": "Tells a seller what the store asked them to change, or that a listing was taken down.",
   "method": "email",
+  "query": {
+    "expand": [
+      "seller"
+    ]
+  },
   "contact": "seller_email",
   "event": "created",
   "conditions": {

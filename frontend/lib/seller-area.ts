@@ -59,6 +59,18 @@ const profile = (s: Obj, settings: AppSettings, page: Obj | null) => ({
 });
 const profileFor = async (c: Call, s: Obj) => profile(s, c.settings, s.category_id ? await c.backend.get(`/categories/${s.category_id}`, { fields: "slug" }) : null);
 
+// The storefront this visitor is on, as Swell signed it: `store.url` in an email is the store's main storefront, which can be
+// another one
+const siteOf = (c: Call) => (c.context.storefrontHost ? `https://${c.context.storefrontHost}` : null);
+
+// Keeps the address in a seller's emails up to date, such as after the store gets its own domain. A look at a live store's
+// preview doesn't change it.
+async function keepSite(c: Call, seller: Obj) {
+  const site = siteOf(c);
+  if (!site || site === seller.storefront_url || (seller.storefront_url && c.context.mode === "preview" && c.context.environmentId !== "test")) return;
+  await c.backend.put(`${SELLERS}/${seller.id}`, { storefront_url: site }).catch((err) => console.error(err));
+}
+
 // Where the visitor stands: a guest, someone who can apply, an applicant, or a seller
 async function me(c: Call) {
   const id = c.context.accountId ?? null;
@@ -69,6 +81,7 @@ async function me(c: Call) {
     id ? c.backend.get(APPLICATIONS, { where: { account_id: id }, sort: "date_created desc", limit: 1, fields: "status,shop_name,date_created,decline_reason" }).then(resultsOf) : [],
   ]);
   const last = applied[0];
+  if (seller) await keepSite(c, seller);
   return {
     // approved, and the seller is being made this very moment: shown as under review for the second it takes
     state: !id ? "guest" : seller ? "seller" : last?.status === "new" || last?.status === "approved" ? "review" : last?.status === "declined" ? "declined" : "apply",
@@ -186,7 +199,7 @@ export function sellerRoute(request: Request): Promise<Response> {
     if (!write && path === "me") return json(await me(call));
     if (write && path === "apply") {
       limit(`apply:${context.clientIp ?? who}`, 5, now);
-      return json(await submitApplication(backend, call.settings, context.accountId, await readJson(request), now));
+      return json(await submitApplication(backend, call.settings, context.accountId, await readJson(request), now, siteOf(call)));
     }
     // own entries only: a plain lookup would find JavaScript's own functions (`constructor`), which answer with the call
     // itself, the store's keys included

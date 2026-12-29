@@ -25,7 +25,7 @@
                   </tr>
                   {%- endif %}
                   {%- endfor %}</table>
-                <p style="margin:8px 0 0;"><a href="{{ store.url }}/seller#/orders/{{ id }}" style="display:inline-block;padding:11px 20px;background-color:#14161f;color:#ffffff;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;border-radius:6px;">Open the order</a></p>
+                <p style="margin:8px 0 0;"><a href="{{ seller.storefront_url | default: store.url }}/seller#/orders/{{ id }}" style="display:inline-block;padding:11px 20px;background-color:#14161f;color:#ffffff;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;border-radius:6px;">Open the order</a></p>
                 {%- if store.support_email %}
                 <p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#667085;">Questions? Email <a href="mailto:{{ store.support_email }}" style="color:#667085;">{{ store.support_email }}</a>.</p>
                 {%- endif %}

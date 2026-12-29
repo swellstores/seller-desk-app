@@ -57,6 +57,10 @@
     "country": {
       "type": "string"
     },
+    "storefront_url": {
+      "type": "string",
+      "description": "The storefront they run their shop on, where the emails' links go"
+    },
     "category_id": {
       "type": "objectid",
       "description": "The category that is the seller's page"

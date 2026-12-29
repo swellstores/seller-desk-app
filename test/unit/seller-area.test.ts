@@ -24,7 +24,7 @@ const LISTING = { name: 'Harbor lamp', description: 'Solid brass, made by hand.'
 const APPLY = { shop_name: 'Kelp & Co', contact_name: 'Kim Dale', email: 'kim@example.com', country: 'us', sells: 'Dried kelp from the bay.' };
 const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString();
 
-interface Options { seller?: Obj | null; account?: string | null; settings?: Obj; db?: Obj; fail?: (method: string, url: string) => Error | null }
+interface Options { context?: Obj; seller?: Obj | null; account?: string | null; settings?: Obj; db?: Obj; fail?: (method: string, url: string) => Error | null }
 // a visitor of their own each time: the limits on requests are per person
 function setup(options: Options = {}) {
   const account = options.account === undefined ? newId() : options.account;
@@ -43,7 +43,7 @@ function setup(options: Options = {}) {
     categories: [{ id: DEPT, name: 'Lighting', active: true }, { id: PAGE, name: 'North Pier', slug: 'the-pier', active: true, $app: { seller_desk: { seller_id: A } } }],
     ':files': [{ id: PIC, url: 'https://cdn/1.jpg', seller_desk_seller_id: A }, { id: HERS, url: 'https://cdn/2.jpg', seller_desk_seller_id: B }], ...options.db,
   } });
-  const context = { appId: 'seller_desk', environmentId: 'test', surface: 'storefront', accountId: account, clientIp: newId(), accessToken: 'app-access-token' };
+  const context = { appId: 'seller_desk', environmentId: 'test', surface: 'storefront', accountId: account, clientIp: newId(), accessToken: 'app-access-token', storefrontHost: 'shop.example', mode: 'live', ...options.context };
   const ask = async (path: string, init: RequestInit = {}) => {
     Object.assign(who, { context, backend: functionsApi(fake.swell) });
     const response = await sellerRoute(new Request(`https://shop.example/.swell/apps/seller_desk/seller/${path}`, init));
@@ -359,5 +359,32 @@ describe('when something breaks', () => {
     const t = setup({ fail: (_, url) => (url === '/products' ? new Error('mongo at 10.0.0.7 refused store:token') : null) });
     expect(await t.get('listings')).toMatchObject({ status: 500, body: { error: 'Something went wrong. Please try again.' } });
     expect(log).toHaveBeenCalled();
+  });
+});
+
+describe('the storefront a seller’s emails link to', () => {
+  it('is the one they applied on, not the store’s main one', async () => {
+    const t = setup({ seller: null, context: { storefrontHost: 'boats--abc--preview.swell.store', mode: 'preview' } });
+    expect((await t.post('apply', { ...APPLY, storefront_url: 'https://evil.example' })).status).toBe(200);
+    expect(t.fake.db[APPLICATIONS]).toMatchObject([{ storefront_url: 'https://boats--abc--preview.swell.store' }]);
+  });
+  it('follows the seller to a new address, but not to a live store’s preview', async () => {
+    const saved = async (storefront_url: string | null, context: Obj) => {
+      const t = setup({ seller: { storefront_url }, context });
+      await t.get('me');
+      return t.me().storefront_url;
+    };
+    expect(await saved(null, {})).toBe('https://shop.example');
+    expect(await saved('https://old.example', {})).toBe('https://shop.example');
+    expect(await saved('https://old.example', { environmentId: undefined, mode: 'preview' })).toBe('https://old.example');
+    expect(await saved(null, { environmentId: undefined, mode: 'preview' })).toBe('https://shop.example');
+    expect(await saved('https://old.example', { storefrontHost: undefined })).toBe('https://old.example');
+  });
+  it('is in every email that sends a seller to their shop', () => {
+    // @ts-expect-error Vite's own, which the tests run on
+    const files: Record<string, string> = import.meta.glob('../../notifications/*.tpl', { query: '?raw', import: 'default', eager: true });
+    const links = Object.values(files).flatMap((f) => f.match(/href="[^"]*\/seller[#"]/g) ?? []);
+    expect(links).toHaveLength(6);
+    for (const l of links) expect(l).toMatch(/storefront_url \| default: store\.url/);
   });
 });

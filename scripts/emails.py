@@ -2,7 +2,10 @@
 """Writes notifications/*.json and *.tpl: every email in one layout. Edit the emails here, then run it from the app's folder."""
 import json, os
 
-SELLER = "{{ store.url }}/seller"
+# the storefront the seller runs their shop on: the store's main one (store.url) can be another. From the seller's own record
+# or their application, and from the records that link to the seller.
+SHOP_AREA = "{{ storefront_url | default: store.url }}/seller"
+SELLER = "{{ seller.storefront_url | default: store.url }}/seller"
 ITEMS = """{%- for line in lines %}
                   {%- assign left = line.quantity | minus: line.canceled | minus: line.shipped %}
                   {%- if line.ships and left > 0 %}
@@ -37,7 +40,7 @@ EMAILS = {
  "application-approved": dict(collection="applications", event="approved", contact="email", label="Seller application approved", description="Tells an applicant they can set up their shop.",
    subject="You can sell at {{ store.name }}", heading="Welcome aboard, {{ shop_name | escape }}",
    body=[P % "Your application is approved. Sign in with your {{ store.name | escape }} account to set up your shop: tell shoppers who you are, set up payments with Stripe, and add your first listing."],
-   button=("Set up your shop", SELLER), sample=APPLICATION),
+   button=("Set up your shop", SHOP_AREA), sample=APPLICATION),
  "application-declined": dict(collection="applications", event="declined", contact="email", label="Seller application declined", description="Tells an applicant they weren’t approved, with the reason when there is one.",
    subject="Your application to sell at {{ store.name }}", heading="About your application",
    body=[P % "Hi {{ contact_name | escape }}, thank you for applying to sell at {{ store.name | escape }}. We can’t offer {{ shop_name | escape }} a shop right now.", "{% if decline_reason %}" + QUOTE % "{{ decline_reason | escape | newline_to_br }}" + "{% endif %}"], sample={**APPLICATION, "decline_reason": "We already have several shops with brass lighting. You’re welcome to apply again next year."}),
@@ -61,11 +64,11 @@ EMAILS = {
  "first-listing": dict(collection="sellers", event="first_live", contact="email", label="First listing on sale", description="Tells a seller their first listing was approved.",
    subject="Your first listing is on sale", heading="{{ name | escape }} is open for business",
    body=[P % "Your first listing is approved. {% if status == 'active' %}Shoppers can buy it now.{% else %}It goes on sale as soon as your payments are set up.{% endif %}"],
-   button=("Open your shop", SELLER), sample={**SHOP, "status": "active"}),
+   button=("Open your shop", SHOP_AREA), sample={**SHOP, "status": "active"}),
  "payments-blocked": dict(collection="sellers", event="payments_blocked", contact="email", repeat=True, label="Seller’s payments stopped", description="Tells a seller that Stripe needs something before they can be paid.",
    subject="Stripe needs something before you can be paid", heading="Your payments are on hold",
    body=[P % "Stripe can’t send money to {{ name | escape }} right now. This usually means it needs a document or a detail confirmed. Your orders are safe: we’ll send what’s waiting as soon as it’s sorted."],
-   button=("See what’s needed", SELLER + "#/payments"), sample=SHOP),
+   button=("See what’s needed", SHOP_AREA + "#/payments"), sample=SHOP),
  "seller-suspended": dict(collection="sellers", event="suspended", contact="email", repeat=True, label="Shop suspended", description="Tells a seller their shop was closed by the store, with the reason when there is one.",
    subject="Your shop at {{ store.name }} is closed", heading="{{ name | escape }} is closed for now",
    body=[P % "Your listings are off sale. Please still send the orders you already have.", "{% if suspend_reason %}" + QUOTE % "{{ suspend_reason | escape | newline_to_br }}" + "{% endif %}", P % "Reply to this email if you have questions."], sample={**SHOP, "suspend_reason": "Several orders from last month never shipped."}),
@@ -127,6 +130,7 @@ os.makedirs("notifications", exist_ok=True)
 for name, e in EMAILS.items():
     manifest = {k: e[k] for k in ("collection", "label", "description") if k in e}
     manifest["method"] = "email"
+    if "{{ seller." in e.get("button", ("", ""))[1]: manifest["query"] = {"expand": ["seller"]}
     for k in ("contact", "admin", "event", "repeat", "conditions", "subject", "sample"):
         if k in e: manifest[k] = e[k]
     with open(f"notifications/{name}.json", "w") as f: f.write(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")

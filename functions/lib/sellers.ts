@@ -55,18 +55,18 @@ export const NAME_TAKEN = 'Another shop here has this name. Choose a different o
 
 // ---- applying ----
 
-export async function submitApplication(swell: StoreApi, settings: AppSettings, accountId: string | null | undefined, input: Obj, now: number): Promise<Answer<{ status: string }>> {
+export async function submitApplication(swell: StoreApi, settings: AppSettings, accountId: string | null | undefined, input: Obj, now: number, site: string | null = null): Promise<Answer<{ status: string }>> {
   if (!isRecordId(accountId)) return { errors: { [FORM]: 'Sign in first, so we know who’s applying.' } };
   if (!settings.sellers.applications) return { errors: { [FORM]: 'Applications are closed for now.' } };
   try {
-    return await withLock(swell, `apply:${accountId}`, () => apply(swell, settings, accountId, input, now));
+    return await withLock(swell, `apply:${accountId}`, () => apply(swell, settings, accountId, input, now, site));
   } catch (err) {
     if (err instanceof Busy) return { errors: { [FORM]: 'Your application is being sent. Try again in a moment.' } };
     throw err;
   }
 }
 
-async function apply(swell: StoreApi, settings: AppSettings, accountId: string, input: Obj, now: number): Promise<Answer<{ status: string }>> {
+async function apply(swell: StoreApi, settings: AppSettings, accountId: string, input: Obj, now: number, site: string | null): Promise<Answer<{ status: string }>> {
   const [seller, [open]] = await Promise.all([
     sellerOfAccount(swell, accountId),
     swell.get(APPLICATIONS, { where: { account_id: accountId, status: { $in: ['new', 'approved'] } }, limit: 1, fields: 'id,status' }).then(resultsOf),
@@ -92,7 +92,7 @@ async function apply(swell: StoreApi, settings: AppSettings, accountId: string, 
 
   const status = settings.sellers.auto_approve ? 'approved' : 'new';
   const made = await swell.post(APPLICATIONS, {
-    account_id: accountId, ...data, status: 'new', ...(settings.sellers.terms_url ? { terms_accepted: new Date(now).toISOString() } : {}),
+    account_id: accountId, ...data, storefront_url: site, status: 'new', ...(settings.sellers.terms_url ? { terms_accepted: new Date(now).toISOString() } : {}),
   });
   // in a second write, so the approval is its own event whoever approves
   if (status === 'approved') await swell.put(`${APPLICATIONS}/${made.id}`, { status, reviewed_by: 'automatic', date_reviewed: new Date(now).toISOString() });
@@ -160,7 +160,7 @@ export async function createSeller(swell: StoreApi, application: Obj): Promise<O
       seller = await swell.post(SELLERS, {
         name: application.shop_name, slug, sku_prefix: await freePrefix(swell, slug), status: 'setup', account_id: application.account_id, application_id: application.id,
         email: application.email, contact_name: application.contact_name, phone: application.phone, country: application.country, ships_from: application.ships_from ?? null,
-        terms_accepted: application.terms_accepted ?? null,
+        terms_accepted: application.terms_accepted ?? null, storefront_url: application.storefront_url ?? null,
       });
     } catch (err) {
       // approved twice at once, or another shop took the address or the prefix a moment ago: the next ones are free

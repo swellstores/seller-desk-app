@@ -3,6 +3,11 @@
   "label": "New order to ship",
   "description": "Tells a seller about a new order, with what to send and where.",
   "method": "email",
+  "query": {
+    "expand": [
+      "seller"
+    ]
+  },
   "contact": "seller_email",
   "event": "created",
   "conditions": {
