@@ -197,13 +197,12 @@ Overview (what needs the store), Sellers, Applications, Listings to review, Orde
 
 ## Boardwalk, the theme
 
-- **Idea:** every seller flies a flag. A geometric flag in signal colors is drawn from the seller's name, used as their
-  mark wherever they have no logo. A string of the store's real sellers' flags opens the home page.
-- **Look:** white and cool gray, deep navy ink, signal red for the one main action, yellow and blue only in flags and small
-  marks. A sturdy sans with a condensed cut for headings and prices. Square corners, thin rules, dense but aligned.
-- **Pages:** search-first header with departments; home (flags, departments, new, sellers); department (filters, dense
-  grid, list view); seller page; product (buy box with who sells and ships it, then other items from the seller); cart
-  grouped by seller; order page grouped by seller with each one's tracking; Sell with us (rates from the app).
+- **Idea:** a row of boutiques. The home page opens on tall photos of four shops, then lists every shop by name.
+- **Look:** photography and type only. White, near-black, one typeface (Hanken Grotesk), thin rules, square corners, no
+  icons or drawings.
+- **Pages:** header in words; home (shops, new, directory, one look from several shops, departments, selling); department
+  (filters beside large photos); shop page; product (who sells and sends it, then more from the shop and from others);
+  cart grouped by shop; Sell with us (rates from the app).
 - **Nothing invented:** no fake ratings, counts or urgency. A seller's on-time rate shows after 10 shipped orders.
 
 ## Later, and why
