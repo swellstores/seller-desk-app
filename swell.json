@@ -118,30 +118,30 @@
           "count": 3,
           "sellers": [
             {
-              "name": "North Pier",
-              "slug": "north-pier",
+              "name": "Merrow",
+              "slug": "merrow",
               "logo": null,
               "banner": null,
-              "specialty": "Brass lamps and rope goods",
-              "ships_from": "Rockland, Maine",
+              "specialty": "Coats and tailoring",
+              "ships_from": "Portland, Maine",
               "listings": 24
             },
             {
-              "name": "Bosun & Daughter",
-              "slug": "bosun-daughter",
+              "name": "Halloran & Son",
+              "slug": "halloran-son",
               "logo": null,
               "banner": null,
-              "specialty": "Deck hardware",
-              "ships_from": "Bristol, Rhode Island",
+              "specialty": "Shoes and boots",
+              "ships_from": "Lynn, Massachusetts",
               "listings": 11
             },
             {
-              "name": "Kelp Row",
-              "slug": "kelp-row",
+              "name": "Perle Noyer",
+              "slug": "perle-noyer",
               "logo": null,
               "banner": null,
-              "specialty": "Oilskins and knitwear",
-              "ships_from": "Astoria, Oregon",
+              "specialty": "Pearls and gold",
+              "ships_from": "Charleston, South Carolina",
               "listings": 37
             }
           ]
@@ -158,16 +158,16 @@
         "cache": 60,
         "sample": {
           "seller": {
-            "name": "North Pier",
-            "slug": "north-pier",
+            "name": "Merrow",
+            "slug": "merrow",
             "logo": null,
-            "specialty": "Brass lamps and rope goods",
-            "ships_from": "Rockland, Maine",
+            "specialty": "Coats and tailoring",
+            "ships_from": "Portland, Maine",
             "handling_days": 2,
             "since": "2026-03-12T00:00:00.000Z",
             "away": null,
             "banner": null,
-            "about": "We make brass lamps and rope goods in a workshop on the harbor.\n\nEverything ships from the same bench it was made on.",
+            "about": "We cut and sew coats in one room above the harbor.\n\nEach one is finished and packed by the person who made it.",
             "shipping_policy": "Orders leave within two days, tracked.",
             "returns_policy": "Thirty days, unused. We pay return shipping if we got it wrong.",
             "shipped": 212,
@@ -186,11 +186,11 @@
         "cache": 60,
         "sample": {
           "seller": {
-            "name": "North Pier",
-            "slug": "north-pier",
+            "name": "Merrow",
+            "slug": "merrow",
             "logo": null,
-            "specialty": "Brass lamps and rope goods",
-            "ships_from": "Rockland, Maine",
+            "specialty": "Coats and tailoring",
+            "ships_from": "Portland, Maine",
             "handling_days": 2,
             "since": "2026-03-12T00:00:00.000Z",
             "away": null,
