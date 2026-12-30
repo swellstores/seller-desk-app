@@ -21,6 +21,44 @@
   },
   "support_email": "support@swell.is",
   "repository_url": "https://github.com/swellstores/seller-desk-app",
+  "images": [
+    {
+      "id": "many-sellers-one-cart",
+      "title": "Many sellers, one cart",
+      "description": "Shoppers buy from every shop at once and pay once. The cart shows who sells and ships each item.",
+      "image_src": "assets/screenshots/1-many-sellers-one-cart.png"
+    },
+    {
+      "id": "choose-who-sells",
+      "title": "You choose who sells",
+      "description": "People apply from your storefront. Read each application, then approve it or decline it with a reason.",
+      "image_src": "assets/screenshots/2-choose-who-sells.png"
+    },
+    {
+      "id": "check-every-listing",
+      "title": "See every listing before it goes live",
+      "description": "New listings wait for your approval. So do changes to live ones, with what’s different marked.",
+      "image_src": "assets/screenshots/3-check-every-listing.png"
+    },
+    {
+      "id": "sellers-run-their-shop",
+      "title": "Sellers run their own shop",
+      "description": "Sellers list products, ship orders and see their payments on your store, on a computer or a phone.",
+      "image_src": "assets/screenshots/4-sellers-run-their-shop.png"
+    },
+    {
+      "id": "one-order-split",
+      "title": "One order, split by seller",
+      "description": "Each seller’s items, shipping and commission are worked out for you, and shown on the order.",
+      "image_src": "assets/screenshots/5-one-order-split.png"
+    },
+    {
+      "id": "paid-automatically",
+      "title": "Sellers get paid automatically",
+      "description": "Their share goes out through Stripe after they ship, and you keep your commission.",
+      "image_src": "assets/screenshots/6-paid-automatically.png"
+    }
+  ],
   "storefront": {
     "embeds": {
       "version": 1,
