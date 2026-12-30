@@ -51,7 +51,7 @@ const NO_STRIPE = { errors: { [FORM]: "The store hasn’t finished setting up pa
 const file = (f: unknown) => (isObj(f) && f.id && f.url ? { id: String(f.id), url: String(f.url), width: f.width ?? null, height: f.height ?? null } : null);
 const profile = (s: Obj, settings: AppSettings, page: Obj | null) => ({
   id: String(s.id), name: s.name, status: s.status, slug: page?.slug ?? s.slug, category_id: s.category_id ?? null, email: s.email, contact_name: s.contact_name ?? "", phone: s.phone ?? "", country: s.country ?? "",
-  about: s.about ?? "", ships_from: s.ships_from ?? "", shipping_policy: s.shipping_policy ?? "", returns_policy: s.returns_policy ?? "", handling_days: s.handling_days ?? null, default_handling_days: settings.sellers.handling_days,
+  about: s.about ?? "", specialty: s.specialty ?? "", ships_from: s.ships_from ?? "", shipping_policy: s.shipping_policy ?? "", returns_policy: s.returns_policy ?? "", handling_days: s.handling_days ?? null, default_handling_days: settings.sellers.handling_days,
   logo: file(s.logo), banner: file(s.banner), away_until: s.away_until ?? null, away_message: s.away_message ?? "", suspend_reason: s.status === "suspended" ? s.suspend_reason ?? null : null,
   // the seller's own rate counts before a department's, which counts before the default
   own_rate: s.commission_rate ?? null, commission_rate: s.commission_rate ?? settings.default_rate, hold_days: s.hold_days ?? settings.stripe.hold_days, sku_prefix: s.sku_prefix ?? "",

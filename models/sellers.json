@@ -76,6 +76,10 @@
     "banner": {
       "type": "file"
     },
+    "specialty": {
+      "type": "string",
+      "description": "What the shop sells, in a few words"
+    },
     "about": {
       "type": "string"
     },

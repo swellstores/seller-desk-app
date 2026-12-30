@@ -21,7 +21,7 @@ export async function onTimeOf(swell: StoreApi, sellerId: string): Promise<{ shi
 const backOn = (v: unknown): string | null => (typeof v === 'string' ? `${new Date(Date.parse(v) + 13 * HOUR_MS).toISOString().slice(0, 10)}T12:00:00.000Z` : null);
 
 export const publicSeller = (s: Obj, page: Obj | null): Obj => ({
-  name: s.name, slug: page?.slug ?? s.slug, logo: url(s.logo), ships_from: s.ships_from ?? null, handling_days: s.handling_days ?? null, since: s.date_active ?? null,
+  name: s.name, slug: page?.slug ?? s.slug, logo: url(s.logo), specialty: s.specialty ?? null, ships_from: s.ships_from ?? null, handling_days: s.handling_days ?? null, since: s.date_active ?? null,
   away: s.status === 'away' ? { until: backOn(s.away_until), message: s.away_message ?? null } : null,
 });
 
@@ -48,11 +48,12 @@ export async function sellerOfProduct(swell: StoreApi, settings: AppSettings, pr
 }
 
 const MAX_BYTES = 30_000; // a store takes at most 32 KB from a data source: a little over a hundred shops with a logo
+const BANNERS = 24; // the newest shops' wide photos: a page shows a few, and every address takes room from the list
 const bytesOf = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
 
 export async function openSellers(swell: StoreApi): Promise<Obj> {
   const [active, pages, listed] = await Promise.all([
-    readAll(swell, SELLERS, { where: { status: 'active' }, sort: 'date_active desc', fields: 'id,name,slug,logo,ships_from,category_id' }),
+    readAll(swell, SELLERS, { where: { status: 'active' }, sort: 'date_active desc', fields: 'id,name,slug,logo,banner,specialty,ships_from,category_id' }),
     sellerPages(swell),
     // only shops with something to buy
     swell.get('/products', { where: { active: true, [`$app.${APP_ID}.seller_id`]: { $ne: null } }, group: { [`$app.${APP_ID}.seller_id`]: true, listings: { $sum: 1 } } }).then(resultsOf).catch(() => null),
@@ -60,7 +61,7 @@ export async function openSellers(swell: StoreApi): Promise<Obj> {
   const counts = listed && new Map(listed.map((r) => [String(appOf(r).seller_id), Number(r.listings) || 0]));
   const addresses = new Map(pages.map((p) => [String(p.id), p.slug])); // the store can change a page's address
   const open = active.filter((s) => !counts || (counts.get(String(s.id)) ?? 0) > 0)
-    .map((s) => ({ name: s.name, slug: addresses.get(String(s.category_id)) ?? s.slug, logo: url(s.logo), ships_from: s.ships_from ?? null, listings: counts?.get(String(s.id)) ?? null }));
+    .map((s, i) => ({ name: s.name, slug: addresses.get(String(s.category_id)) ?? s.slug, logo: url(s.logo), banner: i < BANNERS ? url(s.banner) : null, specialty: s.specialty ?? null, ships_from: s.ships_from ?? null, listings: counts?.get(String(s.id)) ?? null }));
   let size = 0;
   return { count: open.length, sellers: open.filter((s) => (size += bytesOf(s) + 1) <= MAX_BYTES) };
 }

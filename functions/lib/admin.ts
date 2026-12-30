@@ -317,7 +317,7 @@ export async function sellerDetail(swell: StoreApi, settings: AppSettings, id: u
   ]);
   return {
     seller: {
-      ...sellerRef(s, s.id), status: s.status, email: s.email ?? '', contact_name: s.contact_name ?? '', phone: s.phone ?? '', country: s.country ?? '', ships_from: s.ships_from ?? '', about: s.about ?? '', banner: url(s.banner),
+      ...sellerRef(s, s.id), status: s.status, email: s.email ?? '', contact_name: s.contact_name ?? '', phone: s.phone ?? '', country: s.country ?? '', ships_from: s.ships_from ?? '', specialty: s.specialty ?? '', about: s.about ?? '', banner: url(s.banner),
       shipping_policy: s.shipping_policy ?? '', returns_policy: s.returns_policy ?? '', handling_days: s.handling_days ?? null, account_id: s.account_id ?? null, category_id: s.category_id ?? null, slug: page?.slug ?? s.slug ?? null, page_live: page?.active === true,
       away_until: s.away_until ?? null, away_message: s.away_message ?? null, suspend_reason: s.suspend_reason ?? null, internal_notes: s.internal_notes ?? '',
       commission_rate: s.commission_rate ?? null, hold_days: s.hold_days ?? null, listing_review: s.listing_review ?? 'default', date_active: s.date_active ?? null, date_created: s.date_created ?? null, terms_accepted: s.terms_accepted ?? null,

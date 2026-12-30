@@ -11,7 +11,7 @@ const id = (c: string) => c.repeat(24);
 const [A, B, C, LAMP, ROPE, WRAP, PAGE, DEPT] = [id('a'), id('b'), id('c'), id('1'), id('2'), id('3'), id('e'), id('d')];
 const SELLERS = 'apps/seller_desk/sellers';
 const pier: Obj = {
-  id: A, name: 'North Pier', slug: 'north-pier', status: 'active', category_id: PAGE, date_active: '2026-10-01T00:00:00.000Z', ships_from: 'Rockland, Maine', about: 'Brass lamps.', shipping_policy: 'Tracked.', returns_policy: 'Thirty days.',
+  id: A, name: 'North Pier', slug: 'north-pier', status: 'active', category_id: PAGE, date_active: '2026-10-01T00:00:00.000Z', specialty: 'Lamps and rope', ships_from: 'Rockland, Maine', about: 'Brass lamps.', shipping_policy: 'Tracked.', returns_policy: 'Thirty days.',
   logo: { id: 'f1', url: 'https://cdn/logo.png' }, banner: { id: 'f2', url: 'https://cdn/banner.jpg' },
 };
 const listing = (pid: string, name: string, seller_id: string | null, more: Obj = {}, app: Obj = {}) => ({ id: pid, name, active: true, ...more, $app: { seller_desk: { seller_id, listing_status: 'live', ...app } } });
@@ -45,15 +45,15 @@ describe('how reliably a seller ships', () => {
 describe('a shop on its own page', () => {
   it('tells its story, and how long it takes to ship', async () => {
     expect(await sellerOfCategory(setup().swell, store(), PAGE)).toEqual({
-      name: 'North Pier', slug: 'the-pier', logo: 'https://cdn/logo.png', banner: 'https://cdn/banner.jpg', ships_from: 'Rockland, Maine', handling_days: 3, since: '2026-10-01T00:00:00.000Z', away: null,
+      name: 'North Pier', slug: 'the-pier', logo: 'https://cdn/logo.png', banner: 'https://cdn/banner.jpg', specialty: 'Lamps and rope', ships_from: 'Rockland, Maine', handling_days: 3, since: '2026-10-01T00:00:00.000Z', away: null,
       about: 'Brass lamps.', shipping_policy: 'Tracked.', returns_policy: 'Thirty days.', shipped: 0, on_time: null,
     });
     expect(await sellerOfCategory(setup({ handling_days: 0 }).swell, store(), PAGE)).toMatchObject({ handling_days: 0 });
     expect(await sellerOfCategory(setup().swell, store({ sellers: { handling_days: 5 } }), PAGE)).toMatchObject({ handling_days: 5 });
   });
   it('leaves out what the seller hasn’t written yet', async () => {
-    const bare = setup({ logo: null, banner: undefined, about: undefined, ships_from: undefined, shipping_policy: undefined, returns_policy: null });
-    expect(await sellerOfCategory(bare.swell, store(), PAGE)).toMatchObject({ logo: null, banner: null, about: null, ships_from: null, shipping_policy: null, returns_policy: null });
+    const bare = setup({ logo: null, banner: undefined, specialty: undefined, about: undefined, ships_from: undefined, shipping_policy: undefined, returns_policy: null });
+    expect(await sellerOfCategory(bare.swell, store(), PAGE)).toMatchObject({ logo: null, banner: null, specialty: null, about: null, ships_from: null, shipping_policy: null, returns_policy: null });
   });
   it('says when an away shop is back, in its own words', async () => {
     const away = { status: 'away', away_until: '2027-02-01T06:00:00.000Z', away_message: 'Gone sailing' };
@@ -88,11 +88,11 @@ describe('who sells a product', () => {
 
 describe('the open shops', () => {
   const shop = (sid: string, name: string, more: Obj = {}) => ({ id: sid, name, slug: name.toLowerCase(), status: 'active', email: `${name}@example.com`, ...more });
-  const shops = [shop(A, 'Pier', { date_active: '2026-10-01T00:00:00.000Z', ships_from: 'Maine' }), shop(B, 'Bosun', { date_active: '2026-12-01T00:00:00.000Z', logo: { url: 'https://cdn/b.png' } }), shop(C, 'Kelp', { date_active: '2026-11-01T00:00:00.000Z' })];
+  const shops = [shop(A, 'Pier', { date_active: '2026-10-01T00:00:00.000Z', ships_from: 'Maine' }), shop(B, 'Bosun', { date_active: '2026-12-01T00:00:00.000Z', logo: { url: 'https://cdn/b.png' }, banner: { url: 'https://cdn/wide.jpg' }, specialty: 'Deck hardware' }), shop(C, 'Kelp', { date_active: '2026-11-01T00:00:00.000Z' })];
   it('come newest first, with how much each has on sale', async () => {
     const t = setup({}, { [SELLERS]: shops, products: [listing(LAMP, 'Lamp', A), listing(WRAP, 'Lantern', A), listing(ROPE, 'Rope', B), listing(id('4'), 'Net', C), listing(id('5'), 'Draft', B, { active: false }), { id: id('6'), active: true }] });
     expect(await openSellers(t.swell)).toEqual({ count: 3, sellers: [
-      { name: 'Bosun', slug: 'bosun', logo: 'https://cdn/b.png', ships_from: null, listings: 1 }, { name: 'Kelp', slug: 'kelp', logo: null, ships_from: null, listings: 1 }, { name: 'Pier', slug: 'pier', logo: null, ships_from: 'Maine', listings: 2 },
+      { name: 'Bosun', slug: 'bosun', logo: 'https://cdn/b.png', banner: 'https://cdn/wide.jpg', specialty: 'Deck hardware', ships_from: null, listings: 1 }, { name: 'Kelp', slug: 'kelp', logo: null, banner: null, specialty: null, ships_from: null, listings: 1 }, { name: 'Pier', slug: 'pier', logo: null, banner: null, specialty: null, ships_from: 'Maine', listings: 2 },
     ] });
   });
   it('link to their page where it is by now, also when the store changed its address', async () => {
@@ -111,10 +111,11 @@ describe('the open shops', () => {
     const open = async (shops: Obj[]) => openSellers(setup({}, { [SELLERS]: shops, products: shops.map((s) => listing(newId(), 'Lamp', s.id)) }).swell);
     const few = await open(many().slice(0, 130));
     expect([few.count, few.sellers.length]).toEqual([130, 130]);
-    const all = await open(many({ logo: { url: `https://cdn/${'x'.repeat(150)}.png` }, ships_from: 'Åland' }));
+    const all = await open(many({ logo: { url: `https://cdn/${'x'.repeat(150)}.png` }, banner: { url: `https://cdn/${'y'.repeat(150)}.jpg` }, ships_from: 'Åland' }));
     expect(all.count).toBe(1100);
     expect(all.sellers[0].name).toBe('Shop1099');
-    expect(all.sellers.length).toBeGreaterThan(90);
+    expect(all.sellers.length).toBeGreaterThan(75);
+    expect(all.sellers.filter((s: Obj) => s.banner).length).toBe(24);
     expect(new TextEncoder().encode(JSON.stringify(all)).length).toBeLessThan(32 * 1024);
   });
 });

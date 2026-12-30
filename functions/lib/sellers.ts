@@ -314,7 +314,7 @@ export function profileOf(input: Obj): Answer<{ data: Obj }> {
     data.email = oneLine(input.email, 254).toLowerCase();
     if (!isEmail(data.email)) errors.email = 'Enter an email address.';
   }
-  for (const [k, max] of [['contact_name', 120], ['phone', 40], ['ships_from', 120]] as const) if (has(k)) data[k] = oneLine(input[k], max) || null;
+  for (const [k, max] of [['contact_name', 120], ['phone', 40], ['ships_from', 120], ['specialty', 60]] as const) if (has(k)) data[k] = oneLine(input[k], max) || null;
   for (const [k, max] of [['about', 4000], ['shipping_policy', 3000], ['returns_policy', 3000]] as const) if (has(k)) data[k] = multiLine(input[k], max) || null;
   if (has('handling_days')) {
     const days = oneLine(String(input.handling_days ?? ''), 10);

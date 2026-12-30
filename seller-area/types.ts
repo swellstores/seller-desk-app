@@ -12,7 +12,7 @@ export interface Store { name: string; logo: string | null; currency: string; lo
 export interface Sell { open: boolean; commission: number; fixed_fee: number; currency: string; pay_when: 'shipped' | 'paid'; hold_days: number; review: boolean; terms_url: string | null; support_email: string | null }
 export interface Seller {
   id: string; name: string; status: 'setup' | 'active' | 'away' | 'suspended' | 'closed'; slug: string; category_id: string | null; email: string; contact_name: string; phone: string; country: string;
-  about: string; ships_from: string; shipping_policy: string; returns_policy: string; handling_days: number | null; default_handling_days: number;
+  about: string; specialty: string; ships_from: string; shipping_policy: string; returns_policy: string; handling_days: number | null; default_handling_days: number;
   logo: Picture | null; banner: Picture | null; away_until: string | null; away_message: string; suspend_reason: string | null;
   own_rate: number | null; commission_rate: number; hold_days: number; sku_prefix: string;
   stripe: { started: boolean; ready: boolean; submitted: boolean; payouts: boolean; due: number; required: boolean };

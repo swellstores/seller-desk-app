@@ -104,6 +104,7 @@ export default function Seller({ id }: { id: string }) {
           <Panel title="Their shop">
             <Facts
               rows={[
+                ["Sells", s.specialty || <None key="e" />],
                 ["Story", s.about ? <span key="a" className="prose">{s.about}</span> : <None key="a" />],
                 ["Shipping policy", s.shipping_policy ? <span key="b" className="prose">{s.shipping_policy}</span> : <None key="b" />],
                 ["Returns policy", s.returns_policy ? <span key="c" className="prose">{s.returns_policy}</span> : <None key="c" />],

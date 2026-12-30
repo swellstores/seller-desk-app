@@ -7,8 +7,8 @@ import { Bones, Button, Confirm, cx, Dialog, Field, FormError, Input, showFirstE
 import { OnePhoto } from '../ui/photos';
 import { Title, useArea } from '../app';
 
-interface Form { name: string; email: string; contact_name: string; phone: string; about: string; ships_from: string; handling_days: string; shipping_policy: string; returns_policy: string; logo: Picture | null; banner: Picture | null }
-const formOf = (s: Seller): Form => ({ name: s.name, email: s.email, contact_name: s.contact_name, phone: s.phone, about: s.about, ships_from: s.ships_from, handling_days: String(s.handling_days ?? s.default_handling_days), shipping_policy: s.shipping_policy, returns_policy: s.returns_policy, logo: s.logo, banner: s.banner });
+interface Form { name: string; email: string; contact_name: string; phone: string; specialty: string; about: string; ships_from: string; handling_days: string; shipping_policy: string; returns_policy: string; logo: Picture | null; banner: Picture | null }
+const formOf = (s: Seller): Form => ({ name: s.name, email: s.email, contact_name: s.contact_name, phone: s.phone, specialty: s.specialty, about: s.about, ships_from: s.ships_from, handling_days: String(s.handling_days ?? s.default_handling_days), shipping_policy: s.shipping_policy, returns_policy: s.returns_policy, logo: s.logo, banner: s.banner });
 const differ = (a: Form, b: Form) => (Object.keys(a) as (keyof Form)[]).filter((k) => (k === 'logo' || k === 'banner' ? a[k]?.id !== b[k]?.id : a[k] !== b[k]));
 const part = (v: Form, keys: (keyof Form)[]) => Object.fromEntries(keys.map((k) => [k, v[k]])) as Partial<Form>;
 
@@ -67,6 +67,7 @@ function Page() {
         <div class="logoname"><OnePhoto label="Logo" hint="Square, at least 200 pixels." picture={v.logo} onPicture={on('logo')} onBusy={onBusy} error={errors.logo} />
           <div class="stack"><Field label="Shop name" error={errors.name} hint="Your page keeps its address if you change this.">{(a) => <Input {...a} value={v.name} onValue={on('name')} maxLength={80} />}</Field>
             <Field label="Ships from" optional>{(a) => <Input {...a} value={v.ships_from} onValue={on('ships_from')} maxLength={120} placeholder="Rockland, Maine" />}</Field></div></div>
+        <Field label="What you sell" optional hint="A few words. The store shows them beside your name.">{(a) => <Input {...a} value={v.specialty} onValue={on('specialty')} maxLength={60} placeholder="Coats and tailoring" />}</Field>
         <Field label="Your story" optional hint="Who you are, what you make and how. A few short paragraphs.">{(a) => <Textarea {...a} rows={5} value={v.about} onValue={on('about')} maxLength={4000} />}</Field>
       </section>
       <section class="block"><header><h2>Shipping and returns</h2></header>
