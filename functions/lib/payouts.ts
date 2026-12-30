@@ -10,6 +10,9 @@ import type { StoreApi } from './store-api';
 import { chargesOf, settledAmount, StripeError, stripeWhole, type Charge, type Stripe } from './stripe';
 import { DAY_MS, errorText, HOUR_MS, isDuplicate, isObj, MINUTE_MS, num, resultsOf, SELLER_ORDERS, TRANSFERS, type Obj } from './util';
 
+// Stripe's own words, which sellers' payments show as they are; anything else keeps its status, for whoever looks into it
+const said = (error: unknown): string => (error instanceof StripeError ? error.message.slice(0, 300) : errorText(error));
+
 export type HoldReason = 'order_unpaid' | 'refund_to_place' | 'dispute' | 'seller_not_ready' | 'seller_suspended' | 'balance_low' | 'stripe_error';
 
 export interface SettleDeps {
@@ -134,7 +137,7 @@ async function send(deps: SettleDeps, m: Movement, seller: Obj, of: Movement | n
       } catch (unanswered) {
         return { ok: false, error: unanswered };
       }
-      await swell.put(`${TRANSFERS}/${m.id}`, { status: 'failed', error: errorText(error) });
+      await swell.put(`${TRANSFERS}/${m.id}`, { status: 'failed', error: said(error) });
       m.status = 'failed';
     }
     return { ok: false, error };
@@ -242,7 +245,7 @@ async function settleOne(deps: SettleDeps, seller: Obj, orderId: string): Promis
           }
           held = heldFor(orderId, moves);
           // the seller has already been paid out: they owe it, and later orders cover it
-          return { pay_status: 'owes', hold_reason: null, owed: held - net, retry: !isLow(sent.error), error: isLow(sent.error) ? undefined : errorText(sent.error) };
+          return { pay_status: 'owes', hold_reason: null, owed: held - net, retry: !isLow(sent.error), error: isLow(sent.error) ? undefined : said(sent.error) };
         }
       }
       held = heldFor(orderId, moves);
@@ -304,13 +307,13 @@ async function settleOne(deps: SettleDeps, seller: Obj, orderId: string): Promis
       if (sent.ok) continue;
       held = heldFor(orderId, moves);
       const error = sent.error;
-      if (isLow(error)) return { pay_status: 'held', hold_reason: 'balance_low', error: errorText(error), retry: true };
+      if (isLow(error)) return { pay_status: 'held', hold_reason: 'balance_low', error: said(error), retry: true };
       // Stripe won't tie it to the charge (another seller's transfer took the last of it): send it from the balance
       if (s.charge && error instanceof StripeError && error.refused && /source_transaction|source charge|exceed/i.test(`${error.code} ${error.message}`)) {
         queue.unshift({ charge: null, amount: s.amount });
         continue;
       }
-      return { pay_status: 'held', hold_reason: 'stripe_error', error: errorText(error), retry: true };
+      return { pay_status: 'held', hold_reason: 'stripe_error', error: said(error), retry: true };
     }
     held = heldFor(orderId, moves);
     return all;
@@ -321,7 +324,7 @@ async function settleOne(deps: SettleDeps, seller: Obj, orderId: string): Promis
     outcome = await work();
   } catch (error) {
     held = heldFor(orderId, moves);
-    outcome = { pay_status: net < held ? 'owes' : 'held', hold_reason: net < held ? null : 'stripe_error', error: errorText(error), retry: true, ...(net < held ? { owed: held - net } : {}) };
+    outcome = { pay_status: net < held ? 'owes' : 'held', hold_reason: net < held ? null : 'stripe_error', error: said(error), retry: true, ...(net < held ? { owed: held - net } : {}) };
   }
   const retries = outcome.retry ? num(so.retries) + 1 : 0;
   const retryAt = outcome.retry ? now + (RETRY_DELAYS[Math.min(retries, RETRY_DELAYS.length) - 1] ?? DAY_MS) : null;

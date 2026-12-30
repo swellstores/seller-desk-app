@@ -14,7 +14,7 @@ function todosOf(counts: Counts, d: Obj): Todo[] {
   const out: Todo[] = [];
   const add = (n: number, todo: Todo) => n > 0 && out.push(todo);
   const stuck = (reason: string) => d.payments.filter((p: Obj) => p.reason === reason).reduce((n: number, p: Obj) => n + p.orders, 0);
-  const why = [stuck("balance_low") > 0 && "your Stripe balance is too low", stuck("stripe_error") > 0 && "Stripe refused some"].filter(Boolean) as string[];
+  const why = [stuck("balance_low") > 0 && "your Stripe balance is too low", stuck("stripe_error") > 0 && (counts.payments === 1 ? "Stripe refused it" : "Stripe refused some")].filter(Boolean) as string[];
   add(counts.disputes, { icon: "shield", tone: "danger", title: `${plural(counts.disputes, "disputed payment")} to answer`, note: d.dispute?.due ? `The first answer is due ${until(d.dispute.due)}` : "Answer in Stripe before the deadline", href: "/disputes", action: "Open" });
   add(counts.payments, { icon: "card", tone: "danger", title: `${plural(counts.payments, "payment")} to sellers didn’t go out`, note: why.length ? listed(why).replace(/^./, (c) => c.toUpperCase()) : "They were tried several times", href: "/payments?tab=attention", action: "See why" });
   add(counts.blocked, { icon: "lock", tone: "danger", title: `Stripe stopped paying ${counts.blocked === 1 ? d.blocked[0] : plural(counts.blocked, "seller")}`, note: counts.blocked > 1 ? `${listed(counts.blocked > d.blocked.length ? [...d.blocked, `${counts.blocked - d.blocked.length} more`] : d.blocked)} have details to give Stripe` : "They have details to give Stripe", href: "/sellers?tab=blocked", action: "View" });

@@ -94,8 +94,8 @@ export default function Payments() {
         <Search placeholder="Search by order or seller" />
       </div>
       {data?.tab === "attention" && data.results.length > 0 && (
-        <Notice tone="warning" icon="card" title={low ? "Your Stripe balance is too low for some of these" : "Stripe refused these payments"} actions={<><Btn small loading={again.busy} onClick={() => void again.run({ all: true })}>Try all again now</Btn><Btn small kind="plain" href={`https://dashboard.stripe.com/${session?.test ? "test/" : ""}balance/overview`} blank>Stripe balance</Btn></>}>
-          {low ? "They go out by themselves once your balance covers them. They’re tried again every day." : "They’re tried again every day. The reason Stripe gave is with each one."}
+        <Notice tone="warning" icon="card" title={low ? "Your Stripe balance is too low for some of these" : data.count === 1 ? "Stripe refused this payment" : "Stripe refused these payments"} actions={<><Btn small loading={again.busy} onClick={() => void again.run({ all: true })}>Try all again now</Btn><Btn small kind="plain" href={`https://dashboard.stripe.com/${session?.test ? "test/" : ""}balance/overview`} blank>Stripe balance</Btn></>}>
+          {low ? "They go out by themselves once your balance covers them. They’re tried again every day." : data.count === 1 ? "It’s tried again every day." : "They’re tried again every day. The reason Stripe gave is with each one."}
         </Notice>
       )}
       <div className="panel" aria-busy={busy}>
