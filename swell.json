@@ -20,6 +20,7 @@
     "hosting": "managed"
   },
   "support_email": "support@swell.is",
+  "documentation_url": "https://developers.swell.is/app-guides/seller-desk",
   "repository_url": "https://github.com/swellstores/seller-desk-app",
   "images": [
     {

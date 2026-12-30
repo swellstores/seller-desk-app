@@ -6,7 +6,7 @@ How it works, the payout rules and the hard cases are in [docs/design.md](docs/d
 
 ## What it does
 
-- **Applications.** People apply at `/seller` on the storefront with their store account. Staff approve or decline them in Apps › Seller Desk, or they're approved automatically (**Sellers and listings** settings). Approval makes a **seller** and a page for their shop.
+- **Applications.** People apply at `/seller` on the storefront with their store account. Staff approve or decline them under **Marketplace** in the dashboard, or they're approved automatically (**Sellers and listings** settings). Approval makes a **seller** and a page for their shop.
 - **Seller workspace.** The **Seller area** block, which is the body of the app's page at `/seller`: a setup checklist, orders to ship, listings, payments and the shop page. It takes its fonts, colors and corners from the theme.
 - **Listings.** A listing is a Swell product with the seller's id on it. The store reviews every change, a new seller's first listings, or nothing, and can decide otherwise for one seller. Price and stock never wait for review.
 - **Orders.** A paid order is split into one **seller order** per seller, with the commission rate of that day on each line. Sellers ship all or part of it with tracking, which makes Swell shipments, or cancel what they can't send.
@@ -17,7 +17,7 @@ How it works, the payout rules and the hard cases are in [docs/design.md](docs/d
 ## Setup
 
 1. **Stripe.** Your store takes cards through Stripe, and [Connect](https://dashboard.stripe.com/connect) is turned on in the same Stripe account.
-2. **Key.** In Stripe, make a [restricted key](https://dashboard.stripe.com/apikeys) that can write Connect accounts, account links, login links, transfers and webhook endpoints, and read balance, charges, payment intents and disputes. Enter it in Apps › Seller Desk › Settings › **Payments to sellers**, then choose **Check Stripe**: it tests the key and sets up the webhook. Use a test key in the test environment.
+2. **Key.** In Stripe, make a [restricted key](https://dashboard.stripe.com/apikeys) that can write Connect accounts, account links, login links, transfers and webhook endpoints, and read balance, charges, payment intents and disputes. Enter it in Marketplace › Settings › **Payments to sellers**, then choose **Check Stripe**: it tests the key and sets up the webhook. Use a test key in the test environment.
 3. **Commission.** Set your rate in **Commission**. A department (category) or a seller can have its own.
 4. **Terms.** Put your seller terms on a page and enter its address in **Sellers and listings**.
 5. **Link to it.** Add `/seller` to your storefront's menu or footer.
