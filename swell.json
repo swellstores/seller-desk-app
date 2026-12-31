@@ -3,7 +3,7 @@
   "id": "seller_desk",
   "name": "Seller Desk",
   "type": "admin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "permissions": [
     "write_products",
     "write_categories",
